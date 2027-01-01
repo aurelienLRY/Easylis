@@ -1,44 +1,54 @@
 # Sécurité et RGPD
 
-Ce document décrit l'état actuel. Ce n'est **pas** une attestation de conformité RGPD.
+Ce document décrit les mesures techniques en place. Il ne remplace pas un avis juridique ni une validation par le responsable de traitement.
 
-## Chiffrement en base
+## Responsable de traitement
 
-Les hooks Mongoose chiffrent / déchiffrent certaines données personnelles via `ENCRYPTION_KEY`.
+Identité configurable :
 
-### CustomerSession
+- `RGPD_CONTROLLER_NAME`
+- `RGPD_CONTROLLER_EMAIL`
+- `RGPD_CONTROLLER_ADDRESS`
+- `RGPD_CONTROLLER_SIRET`
+- `RGPD_DPO_EMAIL`
 
-Chiffrés : `last_name`, `first_names`, `email`, `phone`.
+Pages publiques : `/confidentialite`, `/mentions-legales`, `/cookies`, `/donnees-personnelles`.
 
-Non chiffrés : `people_list` (taille, poids), montants, statuts.
+## Registre simplifié des traitements
 
-### User
+| Traitement | Personnes | Données | Base | Durée |
+|---|---|---|---|---|
+| Réservations | Clients | Identité, contact, taille, poids, montants | Contrat | Identité 3 ans après la session, puis anonymisation ; montants conservés |
+| Comptes back-office | Personnel | Identité, email, téléphone, jetons Google | Contrat / intérêt légitime | Durée du compte |
+| Emails | Clients | Destinataire, contenu | Contrat | 12 mois |
+| Photos | Clients | Images de session | Contrat | 3 mois |
+| Demandes RGPD | Toute personne | Email, type, message | Obligation légale | 3 ans après clôture |
 
-Chiffrés : `firstName`, `lastName`, `phone`.
+## Mesures techniques
 
-Non chiffrés : `email`, `username`, tokens Google.
+- Mots de passe bcrypt
+- Session JWT, dashboard protégé
+- Chiffrement : identité client, taille/poids, journaux d'emails, jetons Google
+- Création de compte historique `/api/auth/signup` protégée par jeton
+- Envoi d'email `/api/services/email/send` réservé au personnel connecté
+- Journal d'audit des actions RGPD
+- Bandeau cookies limité aux cookies nécessaires
 
-## Authentification
+## Droits des personnes
 
-- Mots de passe hashés avec bcrypt
-- Session JWT NextAuth
-- Dashboard protégé par `src/proxy.ts`
+Le formulaire public crée une demande suivie dans `/dashboard/rgpd`.
 
-## Points d'attention RGPD
+Le back-office peut :
 
-À traiter dans un chantier dédié :
+- suivre les demandes et leur échéance à 30 jours
+- exporter le dossier d'une personne
+- anonymiser une personne
+- lancer la politique de conservation
 
-- politique de confidentialité et mentions légales
-- base légale / consentement
-- droit d'accès, rectification, suppression
-- durée de conservation (les photos ont déjà une rétention de 3 mois)
-- journalisation des emails contenant des données personnelles
-- sous-traitants : MongoDB Atlas, Google, SMTP, stockage photos
+## Points restant à la charge de l'exploitant
 
-## Secrets
-
-Les secrets restent hors Git. La CI utilise uniquement des valeurs factices.
-
-## Dépendances
-
-`npm audit` doit rester à 0 vulnérabilité connue avant une mise en production. Les overrides npm du `package.json` forcent certains paquets transitifs.
+- Compléter SIRET, adresse et contacts réels
+- Signer les contrats de sous-traitance (Atlas, SMTP, Google, stockage photos)
+- Informer le site marchand pour envoyer `privacyAccepted: true`
+- Vérifier les mentions avec un conseil juridique
+- Traiter chaque demande dans le délai légal

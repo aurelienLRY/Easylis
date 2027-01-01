@@ -96,7 +96,13 @@ export async function CREATE_CUSTOMER_SESSION(
     if (!UpdateSession) {
       throw new Error("Erreur lors de la mise à jour de la session ");
     }
-    const prepareCustomerSession = { ...xssCustomer, createdAt: new Date() };
+    const prepareCustomerSession = {
+      ...xssCustomer,
+      createdAt: new Date(),
+      privacyAcceptedAt: xssCustomer.privacyAcceptedAt || new Date(),
+      privacyPolicyVersion:
+        xssCustomer.privacyPolicyVersion || "2027-01-01",
+    };
 
     if (prepareCustomerSession.status === "Validated") {
       prepareCustomerSession.validatedAt = new Date();

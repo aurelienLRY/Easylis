@@ -79,5 +79,9 @@ describe("modèles et chiffrement", () => {
       .findOne({ sessionId: "session-test" });
     expect(raw?.email).not.toBe("alice@example.com");
     expect(raw?.last_name).not.toBe("Dupont");
+    expect(raw?.people_list?.[0]?.size).not.toBe("M");
+    expect(found?.people_list?.[0]?.size).toBe("M");
+    expect(found?.people_list?.[0]?.weight).toBe("70");
   });
 });
+

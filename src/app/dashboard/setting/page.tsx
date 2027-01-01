@@ -1,11 +1,8 @@
-import React from 'react'
+import { redirect } from "next/navigation";
 
-type Props = {}
-
-function SettingPage({}: Props) {
-  return (
-    <div>SettingPage</div>
-  )
+/**
+ * Les réglages redirigent vers le suivi RGPD, seul écran d'administration de conformité.
+ */
+export default function SettingPage() {
+  redirect("/dashboard/rgpd");
 }
-
-export default SettingPage

@@ -1,12 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth/next';
+import { authOptions } from '@/app/api/auth/auth';
 import { nodeMailerSender } from '@/services/Mailer/serverSide';
 import { IEmailSendResult } from '@/services/Mailer/clientSide/types';
 
 /**
  * Envoie un email SMTP à partir du payload `{ to, subject, content }`.
+ * Réservé au personnel authentifié.
  */
 export async function POST(request: NextRequest) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { success: false, error: 'Non autorisé' },
+        { status: 401 }
+      );
+    }
+
     const body = await request.json();
     const { to, subject, content, scenario, customerId, sessionId } = body;
 

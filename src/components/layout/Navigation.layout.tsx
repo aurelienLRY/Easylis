@@ -89,6 +89,7 @@ export const DashboardNav = () => {
       <div className="flex relative">        
         <NavLink href="/dashboard/emails" label="Emails" />
         <NavLink href="/dashboard/client" label="Mes clients" />
+        <NavLink href="/dashboard/rgpd" label="RGPD" />
         <NavLink href="/dashboard/spot" label="Lieux" />
         <NavLink href="/dashboard/activity" label="Activités" />
 

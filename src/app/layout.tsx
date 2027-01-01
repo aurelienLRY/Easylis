@@ -5,6 +5,7 @@ import { ConfigProvider } from "antd";
 import { Providers } from "@/components/layout/Providers.layout";
 import { Header } from "@/components/layout/Header.layout";
 import { Footer } from "@/components/layout/Footer.layout";
+import { CookieBanner } from "@/components/rgpd/CookieBanner";
 
 /*components */
 const inter = Inter({ subsets: ["latin"] });
@@ -69,6 +70,7 @@ export default async function RootLayout({
             {children}
             </main>
             <Footer />
+            <CookieBanner />
           </Providers>
         </ConfigProvider>
       </body>

@@ -27,6 +27,16 @@ Les modèles versionnés sont :
 | `MERCHANT_PHOTO_BASE_URL` | Site marchand qui affiche la galerie |
 | `PHOTO_SHARE_LINK_SECRET` | Signature des liens de partage |
 
+## RGPD
+
+| Variable | Rôle |
+|---|---|
+| `RGPD_CONTROLLER_NAME` | Nom du responsable de traitement |
+| `RGPD_CONTROLLER_EMAIL` | Contact confidentialité |
+| `RGPD_CONTROLLER_ADDRESS` | Adresse |
+| `RGPD_CONTROLLER_SIRET` | SIRET |
+| `RGPD_DPO_EMAIL` | Référent données |
+
 ## CORS
 
 `ALLOWED_ORIGINS` liste les origines autorisées, séparées par des virgules.

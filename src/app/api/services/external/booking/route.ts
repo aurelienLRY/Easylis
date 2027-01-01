@@ -72,6 +72,8 @@ export async function POST(req: NextRequest) {
   tarification: BookingVerified.customer.tarification,
   price_applicable: BookingVerified.customer.price_applicable,
   price_total: BookingVerified.customer.price_total,
+  privacyAcceptedAt: body.privacyAccepted ? new Date() : null,
+  privacyPolicyVersion: body.privacyAccepted ? "2027-01-01" : null,
 }
 
    // Création du client
@@ -199,6 +201,10 @@ export async function POST(req: NextRequest) {
       tarification: BookingVerified.customer.tarification,
       price_applicable: BookingVerified.customer.price_applicable,
       price_total: BookingVerified.customer.price_total,
+      privacyAcceptedAt:
+        body.privacyAccepted || customer.privacyAccepted ? new Date() : null,
+      privacyPolicyVersion:
+        body.privacyAccepted || customer.privacyAccepted ? "2027-01-01" : null,
     };
 
     // Création du client

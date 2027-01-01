@@ -1,5 +1,6 @@
 export { cn } from "@/utils/cn";
 export { crypto } from "@/utils/crypto.utils";
+export { decryptValue, encryptValue, hashEmail } from "@/utils/cryptoSafe";
 export { getNestedValue } from "@/utils/customLoadash.utils";
 export {
   customerIsCancelled,

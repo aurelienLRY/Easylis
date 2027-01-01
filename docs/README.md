@@ -18,6 +18,7 @@ Le wiki GitHub natif (`https://github.com/aurelienLRY/Easylis/wiki`) se synchron
 10. [Modèles de données](./10-models.md)
 11. [Catalogue des fonctions](./11-functions.md)
 12. [Contribuer](./12-contributing.md)
+13. [Exploitation RGPD](./13-rgpd-operations.md)
 
 ## Branches
 

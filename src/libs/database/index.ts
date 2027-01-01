@@ -8,6 +8,8 @@ import { Spot } from "@/libs/database/models/Spot.model";
 import { User } from "@/libs/database/models/User.model";
 import { EmailLog } from "@/libs/database/models/EmailLog.model";
 import { SessionPhoto } from "@/libs/database/models/SessionPhoto.model";
+import { GdprRequest } from "@/libs/database/models/GdprRequest.model";
+import { GdprAuditLog } from "@/libs/database/models/GdprAuditLog.model";
 
 export {
   connectDB,
@@ -22,4 +24,6 @@ export {
   User,
   EmailLog,
   SessionPhoto,
+  GdprRequest,
+  GdprAuditLog,
 };

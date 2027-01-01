@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { Spin } from "antd";
 
 import { PrimaryButton } from "@/components";
+import Link from "next/link";
 
 export type LoginFormData = {
   email: string;
@@ -112,6 +113,11 @@ export const LoginForm = () => {
         >
           {isSubmitting ? <Spin /> : "Se connecter"}
         </PrimaryButton>
+        <p className="text-xs text-center text-white/80">
+          <Link href="/confidentialite" className="underline">
+            Politique de confidentialité
+          </Link>
+        </p>
       </form>
     </div>
   );

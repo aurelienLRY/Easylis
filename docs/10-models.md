@@ -32,9 +32,9 @@ Créneau : statut, date, horaires, activité, spot, places, formule, durée.
 
 Réservation.
 
-Chiffrés : `last_name`, `first_names`, `email`, `phone`.
+Chiffrés : `last_name`, `first_names`, `email`, `phone`, `people_list.size`, `people_list.weight`.
 
-`people_list` contient taille, poids, tarif et n'est pas chiffré.
+Champs RGPD : `privacyAcceptedAt`, `privacyPolicyVersion`, `anonymizedAt`.
 
 ## EventCalendar
 
@@ -43,6 +43,10 @@ Lien `sessionId` ↔ `eventId` Google.
 ## EmailTemplate / EmailLog
 
 Modèles d'emails par scénario, et journal des envois.
+
+## GdprRequest / GdprAuditLog
+
+Demandes d'exercice de droits et journal d'audit des actions RGPD.
 
 ## SessionPhoto
 

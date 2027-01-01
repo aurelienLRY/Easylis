@@ -7,7 +7,9 @@ Les routes vivent dans `src/app/api`. La documentation historique plus détaill�
 | Route | Rôle |
 |---|---|
 | `/api/auth/[...nextauth]` | NextAuth |
-| `/api/auth/signup` | Création de compte |
+| `/api/auth/signup` | Création de compte, jeton `NEXT_API_TOKEN` obligatoire |
+| `/api/public/gdpr-request` | Demande publique d'exercice des droits |
+| `/api/rgpd/*` | Suivi, export, anonymisation, conservation, audit |
 
 ## Métier
 
@@ -33,7 +35,7 @@ Les routes vivent dans `src/app/api`. La documentation historique plus détaill�
 
 | Route | Rôle |
 |---|---|
-| `/api/services/email/send` | Envoi d'email |
+| `/api/services/email/send` | Envoi d'email, session back-office obligatoire |
 
 ## API externe (site marchand)
 

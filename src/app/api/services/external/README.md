@@ -1,6 +1,8 @@
 # API services externes — site marchand
 
-Ce dossier expose des routes consommées par des systèmes tiers (dont le **site marchand**). Toutes les URLs commencent par :
+Ce dossier expose des routes consommées par des systèmes tiers (dont le **site marchand**).
+
+Pour une réservation, envoyer `privacyAccepted: true` après information de la personne sur la politique de confidentialité Easylis. Toutes les URLs commencent par :
 
 `https://<votre-domaine-easylis>/api/services/external/`
 

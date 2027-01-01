@@ -33,4 +33,7 @@ export interface ICustomerSession {
     tarification: "reduced" | "standard" | "acm";
     price_applicable: number;
     price_total: number;
+    privacyAcceptedAt?: Date | null;
+    privacyPolicyVersion?: string | null;
+    anonymizedAt?: Date | null;
   }
