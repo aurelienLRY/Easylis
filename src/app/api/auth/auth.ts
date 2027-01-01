@@ -4,6 +4,9 @@ import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 
+/**
+ * Configuration NextAuth : connexion email / mot de passe et session JWT.
+ */
 export const authOptions: NextAuthOptions = {
   debug: true, // Pour activer les logs de debug
   providers: [

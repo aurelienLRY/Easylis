@@ -4,6 +4,9 @@ import { authOptions } from "@/app/api/auth/auth";
 import { uploadAvatarAction } from "@/utils";
 import { ICallback } from "@/types";
 
+/**
+ * Upload de l'avatar de l'utilisateur connecté.
+ */
 export async function POST(
   request: NextRequest
 ): Promise<NextResponse<ICallback>> {

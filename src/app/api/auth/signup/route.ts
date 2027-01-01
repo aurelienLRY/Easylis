@@ -3,6 +3,9 @@ import { User } from "@/libs/database/models/User.model";
 import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
 
+/**
+ * Crée un compte utilisateur. Route historique ; la création protégée passe par `/api/user`.
+ */
 export async function POST(req: Request) {
   const { email, password, username } = await req.json();
   await connectDBOnce();

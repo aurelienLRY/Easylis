@@ -24,6 +24,9 @@ const schema = yup.object().shape({
   password: yup.string().required("Renseignez votre mot de passe"),
 });
 
+/**
+ * Formulaire de connexion email / mot de passe.
+ */
 export const LoginForm = () => {
   const {
     register,

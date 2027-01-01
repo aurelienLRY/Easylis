@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { nodeMailerSender } from '@/services/Mailer/serverSide';
 import { IEmailSendResult } from '@/services/Mailer/clientSide/types';
 
+/**
+ * Envoie un email SMTP à partir du payload `{ to, subject, content }`.
+ */
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();

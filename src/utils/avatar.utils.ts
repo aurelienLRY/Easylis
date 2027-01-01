@@ -21,6 +21,9 @@ const imageSchema = yup.object({
     ),
 });
 // etendre le type de retour de la fonction avec data avatar
+/**
+ * Valide, redimensionne et enregistre l'avatar d'un utilisateur.
+ */
 export async function uploadAvatarAction(
   formData: FormData,
   userId: string

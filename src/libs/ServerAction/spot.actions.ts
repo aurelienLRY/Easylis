@@ -1,4 +1,8 @@
 "use server";
+/**
+ * Server Actions des spots (lieux d'activité).
+ * CRUD avec validation Yup et sanitization XSS.
+ */
 
 /* libs */
 import * as yup from "yup";

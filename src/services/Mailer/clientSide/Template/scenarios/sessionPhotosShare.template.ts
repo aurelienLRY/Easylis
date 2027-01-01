@@ -1,6 +1,9 @@
 import { IEmailTemplateData, ITemplateData } from "../types";
 import { formatDate } from "../utils";
 
+/**
+ * Template email : partage des photos d'une session.
+ */
 export const sessionPhotosShareTemplate = (
   data: ITemplateData
 ): IEmailTemplateData => {

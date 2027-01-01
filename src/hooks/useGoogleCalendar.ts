@@ -45,6 +45,9 @@ interface IUseGoogleCalendarReturn {
  * Hook personnalisé pour gérer les opérations Google Calendar
  * @returns Objet contenant toutes les fonctions et états nécessaires
  */
+/**
+ * Hook client pour OAuth, tokens et synchronisation Google Calendar.
+ */
 export const useGoogleCalendar = (): IUseGoogleCalendarReturn => {
   const [isLoading, setIsLoading] = useState(false);
   const [isAdding, setIsAdding] = useState(false);

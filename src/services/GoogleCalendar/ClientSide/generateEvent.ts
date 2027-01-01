@@ -1,6 +1,10 @@
 import { ICalendarEvent, ISessionWithDetails } from "@/types";
 import { formatDateTime } from "@/utils";
 
+/**
+ * Transforme une session Easylis en événement Google Calendar.
+ * @param session - Session avec activité et spot
+ */
 export const generateEvent = (session: ISessionWithDetails): ICalendarEvent => {
   const timeZone = "Europe/Paris";
   const location =

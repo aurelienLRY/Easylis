@@ -25,6 +25,9 @@ const normalizeSlug = (value: string): string =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
+/**
+ * Envoie aux clients un lien signé vers la galerie photos de leur session.
+ */
 export async function POST(request: NextRequest) {
   try {
     if (!MERCHANT_PHOTO_BASE_URL) {

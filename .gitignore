@@ -29,6 +29,8 @@ yarn-error.log*
 .env*.local
 .env*
 .env.production
+!.env.test.example
+!exemple.env
 
 # vercel
 .vercel
@@ -38,6 +40,7 @@ yarn-error.log*
 next-env.d.ts
 .cursorrules
 .env
+AGENTS.md
 
 
 #avatar 

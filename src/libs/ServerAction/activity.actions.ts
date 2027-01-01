@@ -1,4 +1,9 @@
 "use server";
+/**
+ * Server Actions des activités.
+ * Chaque mutation valide le payload (Yup), sanitise les champs texte (XSS),
+ * puis lit ou écrit le modèle Activity.
+ */
 /* libs */
 import * as yup from "yup";
 import xss from "xss";

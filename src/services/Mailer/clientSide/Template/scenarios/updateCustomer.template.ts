@@ -5,6 +5,9 @@ import {
 } from "../types";
 import { formatDate } from "../utils";
 
+/**
+ * Template email : mise à jour d'une réservation.
+ */
 export const updateCustomerTemplate = (
   data: ITemplateData
 ): IEmailTemplateData => {

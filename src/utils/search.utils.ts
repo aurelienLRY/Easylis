@@ -5,6 +5,11 @@
  * @param search - La recherche à effectuer
  * @returns Les objets qui correspondent à la recherche
  */ 
+/**
+ * Recherche une chaîne dans une liste d'objets, y compris les champs imbriqués.
+ * @param objet - Liste à filtrer
+ * @param search - Texte recherché, insensible à la casse
+ */
  export function SearchInObject(objet: object[] , search: string ) : object[] {
     const searchLower = search.toLowerCase(); // Convertir la recherche en minuscules pour une comparaison insensible à la casse
   

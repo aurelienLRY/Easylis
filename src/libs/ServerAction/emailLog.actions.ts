@@ -1,4 +1,8 @@
 "use server";
+/**
+ * Server Actions des journaux d'emails.
+ * CREATE_EMAIL_LOG exige une session ; CREATE_EMAIL_LOG_SERVER sert aux envois automatiques.
+ */
 
 import { connectDBOnce } from "@/libs/database/setting.mongoose";
 import { EmailLog, IEmailLog } from "@/libs/database/models/EmailLog.model";

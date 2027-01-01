@@ -5,6 +5,9 @@ import {
 } from "../types";
 import { formatDate } from "../utils";
 
+/**
+ * Template email : annulation d'une réservation.
+ */
 export const cancelCustomerTemplate = (
   data: ITemplateData
 ): IEmailTemplateData => {

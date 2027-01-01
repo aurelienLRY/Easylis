@@ -1,4 +1,9 @@
 "use server";
+/**
+ * Server Actions utilisateur.
+ * Lecture de session, lecture par id, mise à jour du profil.
+ * Les champs personnels sont chiffrés par le modèle User.
+ */
 
 /* Libs */
 import * as yup from "yup";
@@ -25,6 +30,11 @@ export const validateUser = async (user: IUser) => {
   });
 };
 
+/**
+ * Sanitise les champs texte d'un utilisateur avant écriture.
+ * @param user - Utilisateur à nettoyer
+ * @returns Utilisateur sanitizé
+ */
 export const xssUser = async (user: IUser): Promise<IUser | object> => {
   try {
     const xssData: IUser = {
@@ -106,6 +116,10 @@ export const UPDATE_USER = async (
   }
 };
 
+/**
+ * Lit un utilisateur par identifiant.
+ * @param id - Identifiant Mongo
+ */
 export async function GET_USER_BY_ID(id: string): Promise<ICallbackForUser> {
   try {
     await connectDBOnce();
@@ -128,6 +142,9 @@ export async function GET_USER_BY_ID(id: string): Promise<ICallbackForUser> {
   }
 }
 
+/**
+ * Lit l'utilisateur de la session NextAuth courante, sans le mot de passe.
+ */
 export async function GET_USER_SESSION(): Promise<ICallbackForUser> {
   try {
     const session = await getServerSession(authOptions);

@@ -10,6 +10,9 @@ if (!MONGODB_URI) {
 let isConnected = false;
 let connectionPromise: Promise<boolean> | null = null;
 
+/**
+ * Ouvre ou réutilise la connexion Mongoose vers MONGODB_URI.
+ */
 export const connectDB = async () => {
   try {
     // Si déjà connecté, on retourne directement
@@ -80,6 +83,10 @@ export const connectDB = async () => {
 };
 
 // Version optimisée pour les routes API - ne se déconnecte jamais automatiquement
+/**
+ * Connexion réutilisable pour les routes API et Server Actions.
+ * Ne se déconnecte pas automatiquement.
+ */
 export const connectDBOnce = async () => {
   try {
     // Si déjà connecté, on retourne directement
@@ -100,6 +107,9 @@ export const connectDBOnce = async () => {
 };
 
 // Fonction de déconnexion uniquement pour les cas spéciaux
+/**
+ * Ferme la connexion uniquement en développement, sur demande explicite.
+ */
 export const disconnectDB = async () => {
   try {
     // Ne déconnecter que si explicitement demandé et en mode développement
@@ -116,6 +126,9 @@ export const disconnectDB = async () => {
 };
 
 // Fonction pour vérifier l'état de la connexion
+/**
+ * Indique si Mongoose est actuellement connecté.
+ */
 export const isDBConnected = () => {
   return isConnected && mongoose.connection.readyState === 1;
 };

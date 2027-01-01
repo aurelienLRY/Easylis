@@ -1,4 +1,8 @@
 "use server";
+/**
+ * Server Actions du mapping session ↔ événement Google Calendar.
+ * Ces actions gèrent la table EventCalendar, pas l'API Google elle-même.
+ */
 
 /* Gestion Database */
 import { connectDBOnce, EventCalendar } from "@/libs/database";

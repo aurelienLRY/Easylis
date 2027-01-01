@@ -64,6 +64,9 @@ import { Session , Activity , Spot } from "@/libs/database";
 
 
 
+/**
+ * Liste les sessions pour le site marchand.
+ */
 export async function GET(req: NextRequest) {
   try {
     await connectDBOnce();

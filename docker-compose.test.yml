@@ -1,0 +1,18 @@
+services:
+  mongo-test:
+    image: mongo:7
+    container_name: easylis-mongo-test
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: easylis_test
+    volumes:
+      - easylis_mongo_test:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  easylis_mongo_test:

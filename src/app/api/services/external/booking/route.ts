@@ -15,6 +15,9 @@ import { GET_SERVER_SESSION_WITH_DETAILS } from "@/libs/ServerAction";
 import { nodeMailerSenderAPI } from "@/services/Mailer/serverSide";
 
 
+/**
+ * Crée une réservation depuis le site marchand.
+ */
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();

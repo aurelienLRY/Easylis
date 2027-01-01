@@ -1,7 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 
+/**
+ * Proxy Next.js (ex-middleware).
+ * - CORS et jeton Bearer pour les API externes
+ * - authentification JWT obligatoire pour /dashboard
+ */
+
 // Configuration des domaines autorisés
+/** Liste les origines CORS autorisées. */
 const getAllowedOrigins = () => {
   const origins = process.env.ALLOWED_ORIGINS;
   if (!origins) {
@@ -17,6 +24,7 @@ const getAllowedOrigins = () => {
 };
 
 // Configuration des méthodes autorisées par type de route
+/** Retourne la politique CORS / auth d'une route. */
 const getRouteConfig = (pathname: string) => {
   if (pathname.startsWith("/api/services/external")) {
     return {
@@ -42,6 +50,7 @@ const getRouteConfig = (pathname: string) => {
 };
 
 // Fonction pour créer une réponse CORS
+/** Construit une réponse preflight CORS. */
 const createCorsResponse = (
   origin: string | null,
   allowedOrigins: string[],
@@ -67,6 +76,7 @@ const createCorsResponse = (
 };
 
 // Fonction pour créer une réponse d'erreur CORS
+/** Construit une erreur JSON avec en-têtes CORS. */
 const createCorsErrorResponse = (
   origin: string | null,
   allowedOrigins: string[],
@@ -91,6 +101,7 @@ const createCorsErrorResponse = (
   return response;
 };
 
+/** Applique CORS et le jeton Bearer des API externes. */
 function handleCors(request: NextRequest): NextResponse | null {
   const origin = request.headers.get("origin");
   const allowedOrigins = getAllowedOrigins();
@@ -145,6 +156,7 @@ function handleCors(request: NextRequest): NextResponse | null {
   return response;
 }
 
+/** Redirige vers la page de connexion si le dashboard n'a pas de JWT. */
 async function requireDashboardAuth(
   request: NextRequest
 ): Promise<NextResponse | null> {
@@ -165,6 +177,9 @@ async function requireDashboardAuth(
   return NextResponse.redirect(signInUrl);
 }
 
+/**
+ * Point d'entrée du proxy Next.js.
+ */
 export async function proxy(request: NextRequest) {
   const corsResponse = handleCors(request);
   if (corsResponse) {

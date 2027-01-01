@@ -4,6 +4,9 @@ import {
 } from "../types";
 import { formatDate } from "../utils";
 
+/**
+ * Template email : ajout d'un client à une session.
+ */
 export const addCustomerTemplate = (
   data: ITemplateData
 ): IEmailTemplateData => {

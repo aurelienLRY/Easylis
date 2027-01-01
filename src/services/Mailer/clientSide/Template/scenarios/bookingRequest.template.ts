@@ -4,6 +4,9 @@ import {
 } from "../types";
 import { formatDate } from "../utils";
 
+/**
+ * Template email : demande de réservation depuis le site marchand.
+ */
 export const bookingRequestTemplate = (
   data: ITemplateData
 ): IEmailTemplateData => {
