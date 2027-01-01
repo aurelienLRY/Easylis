@@ -17,7 +17,7 @@ npm run build
 
 ## Documentation
 
-Toute évolution durable se documente dans `docs/`. Le wiki GitHub reprend ces pages.
+Toute évolution durable se documente dans `docs/`. Après initialisation du wiki GitHub, `npm run wiki:publish` recopie ces pages.
 
 ## Pull requests
 

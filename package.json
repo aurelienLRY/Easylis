@@ -14,6 +14,7 @@
     "test:db": "docker compose -f docker-compose.test.yml up -d",
     "test:seed": "node scripts/seed-test.mjs",
     "test:env": "node -e \"const fs=require('fs'); if(!fs.existsSync('.env.test')) fs.copyFileSync('.env.test.example','.env.test'); console.log('.env.test prêt');\"",
+    "wiki:publish": "node scripts/publish-wiki.mjs",
     "version:show": "node -p \"require('./package.json').version\"",
     "version:patch": "npm version patch --no-git-tag-version",
     "version:minor": "npm version minor --no-git-tag-version",

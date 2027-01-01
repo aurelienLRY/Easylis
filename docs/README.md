@@ -2,6 +2,8 @@
 
 Documentation interne du projet **Easylis**. Cette base sert de wiki : elle vit dans le dépôt, donc elle suit les branches et les revues de code.
 
+Le wiki GitHub natif (`https://github.com/aurelienLRY/Easylis/wiki`) se synchronise avec `npm run wiki:publish` une fois la première page créée dans l'interface GitHub.
+
 ## Sommaire
 
 1. [Démarrage](./01-getting-started.md)
