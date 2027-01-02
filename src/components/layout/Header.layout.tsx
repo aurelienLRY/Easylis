@@ -8,9 +8,12 @@ import Link from "next/link";
 import { setEmailBranding } from "@/libs/settings/emailBranding";
 import { BRANDING_UPDATED_EVENT } from "@/libs/settings/brandingEvents";
 
+/** Nom du logiciel, distinct du nom de société affiché en grand. */
+const SOFTWARE_NAME = "Easylis";
+const SOFTWARE_TAGLINE = `${SOFTWARE_NAME}, logiciel d'aide à la planification`;
+
 /**
- * Header Component
- * @returns {JSX.Element} Le composant barre de navigation.
+ * En-tête : logo et nom de la société, puis la mention du logiciel en plus petit.
  */
 export const Header = () => {
   const { status } = useSession();
@@ -46,18 +49,23 @@ export const Header = () => {
     <header className="flex justify-between items-center p-3  lg:px-10 md:fixed top-0 w-full z-40 bg-slate-900 dark:bg-sky-950 text-white bg-opacity-60 backdrop-blur-md mb-96">
       <Link
         href={homeHref}
-        className="flex items-center gap-2 hover:opacity-90 transition-opacity"
+        className="flex flex-col gap-0.5 hover:opacity-90 transition-opacity min-w-0"
         aria-label={status === "authenticated" ? "Retour au dashboard" : "Accueil"}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={logoUrl}
-          alt=""
-          width={100}
-          height={100}
-          className="w-10 h-10 object-contain"
-        />
-        <h1 className="text-4xl ">{companyName}</h1>
+        <span className="flex items-center gap-2 min-w-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={logoUrl}
+            alt=""
+            width={100}
+            height={100}
+            className="w-10 h-10 object-contain shrink-0"
+          />
+          <h1 className="text-4xl truncate">{companyName}</h1>
+        </span>
+        <span className="text-xs italic text-slate-100 pl-12 leading-tight">
+          {SOFTWARE_TAGLINE}
+        </span>
       </Link>
       <div className="flex items-center gap-2">
         {status === "authenticated" && <HeaderBtn />}
