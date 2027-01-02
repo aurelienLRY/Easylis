@@ -7,6 +7,7 @@ import {
   EventCalendar,
   GdprAuditLog,
   GdprRequest,
+  InterventionLog,
   Role,
   Session,
   SessionPhoto,
@@ -45,6 +46,7 @@ export async function buildReadableExport() {
     photos,
     gdprRequests,
     gdprAudit,
+    interventions,
   ] = await Promise.all([
     AppSettings.find(),
     Role.find(),
@@ -59,6 +61,7 @@ export async function buildReadableExport() {
     SessionPhoto.find(),
     GdprRequest.find(),
     GdprAuditLog.find(),
+    InterventionLog.find(),
   ]);
 
   return serializeMongoValue({
@@ -78,5 +81,6 @@ export async function buildReadableExport() {
     photos: photos.map((item) => item.toObject()),
     gdprRequests: gdprRequests.map((item) => item.toObject()),
     gdprAudit: gdprAudit.map((item) => item.toObject()),
+    interventions: interventions.map((item) => item.toObject()),
   });
 }

@@ -2,7 +2,7 @@
 
 Documentation interne du projet **Easylis**. Cette base sert de wiki : elle vit dans le dépôt, donc elle suit les branches et les revues de code.
 
-Le wiki GitHub natif (`https://github.com/aurelienLRY/Easylis/wiki`) se synchronise avec `npm run wiki:publish` une fois la première page créée dans l'interface GitHub.
+Le wiki GitHub natif (`https://github.com/aurelienLRY/Easylis/wiki`) se synchronise avec `npm run wiki:publish`.
 
 ## Sommaire
 
@@ -22,6 +22,9 @@ Le wiki GitHub natif (`https://github.com/aurelienLRY/Easylis/wiki`) se synchron
 14. [Installation, paramètres et rôles](./14-install-settings.md)
 15. [Base de données locale](./15-local-database.md)
 16. [Statistiques du dashboard](./16-dashboard-stats.md)
+17. [Suivi des interventions](./17-intervention-tracking.md)
+18. [Tuto des nouveautés](./18-product-tour.md)
+19. [Notifications de réservation](./19-notifications.md)
 
 ## Branches
 

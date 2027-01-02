@@ -8,6 +8,8 @@ Cette page documente les **fonctions exportées**. Les détails d'implémentatio
 - `GET_USER_SESSION` : utilisateur de la session courante
 - `GET_USER_BY_ID` : lecture par identifiant
 - `UPDATE_USER` : mise à jour du profil
+- `/api/tutorial` : lecture et enregistrement du tuto des nouveautés
+- `/api/notifications` : enregistrement des navigateurs et notifications de réservation
 
 ### Activités
 - `GET_ACTIVITIES`, `GET_ACTIVITY_BY_ID`
@@ -25,6 +27,11 @@ Cette page documente les **fonctions exportées**. Les détails d'implémentatio
 - `GET_CUSTOMER_SESSIONS`, `GET_CUSTOMER_SESSION_BY_ID`
 - `CREATE_CUSTOMER_SESSION`, `UPDATE_CUSTOMER_SESSION`
 - `CANCEL_CUSTOMER_SESSION`, `DELETE_CUSTOMER_SESSION`
+
+### Interventions
+- `recordStaffIntervention` / `recordWebsiteIntervention` : journal et responsable affiché
+- `attachSessionHandlers` : pastilles sur une session et ses réservations
+- `migrateInterventionTracking` : reprise des anciennes fiches
 
 ### Emails
 - `CREATE_EMAIL_LOG`, `CREATE_EMAIL_LOG_SERVER`
@@ -50,6 +57,9 @@ Chaque action de mutation valide les données (Yup) puis applique une sanitizati
 | `uploadAvatarAction` | Enregistre l'avatar dans `storage/avatars` |
 | `resolveAvatarSrc` | URL d'affichage, anciens chemins `public` compris |
 | `buildYearlyComparisonSeries` / `buildMonthlyComparisonSeries` / `buildSpotYearComparison` | Comparaison des stats avec N-1 et N-2 |
+| `buildHandlerInitials` / `resolveHandlerAvatar` | Pastille du responsable |
+| `getTutorialSteps` / `hasCompletedTutorial` | Tuto des nouveautés selon le rôle |
+| `canReceiveStaffNotifications` / `buildPendingBookingNotification` | Destinataires et texte des notifications |
 
 ## Base de données
 

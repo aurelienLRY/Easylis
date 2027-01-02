@@ -38,7 +38,7 @@ export function CompanyFields({
         </span>
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        Email
+        Email de la société
         <input
           className={fieldClass}
           type="email"
@@ -46,16 +46,20 @@ export function CompanyFields({
           value={values.email}
           onChange={(event) => onChange("email", event.target.value)}
         />
-        <span className="text-xs opacity-70">Contact public de la société.</span>
+        <span className="text-xs opacity-70">
+          Toujours utilisé dans les emails automatiques, à la place de l&apos;email personnel.
+        </span>
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        Téléphone
+        Contact public
         <input
           className={fieldClass}
           value={values.phone}
           onChange={(event) => onChange("phone", event.target.value)}
         />
-        <span className="text-xs opacity-70">Utilisé dans les emails clients.</span>
+        <span className="text-xs opacity-70">
+          Téléphone de la société, repris dans le pied des emails.
+        </span>
       </label>
       <label className="flex flex-col gap-1 text-sm md:col-span-2">
         Adresse

@@ -13,6 +13,7 @@ interface NavLinkProps {
   href: string;
   label: string;
   count?: number;
+  tourId?: string;
 }
 
 /**
@@ -55,8 +56,8 @@ export const DashboardNav = () => {
    * @param {NavLinkProps} props - Propriétés du lien
    * @returns {JSX.Element} Lien de navigation
    */
-  const NavLink = ({ href, label, count }: NavLinkProps) => (
-    <Link href={href} className={isPathActive(href)}>
+  const NavLink = ({ href, label, count, tourId }: NavLinkProps) => (
+    <Link href={href} className={isPathActive(href)} data-tour={tourId}>
       {count !== undefined && count > 0 && (
         <span className="absolute -top-1 -right-1 w-4 h-4 bg-orange-600 rounded-full text-white p-1 text-xs flex justify-center items-center opacity-80 z-40">
           {count}
@@ -83,12 +84,13 @@ export const DashboardNav = () => {
           href="/dashboard/booking"
           label="Réservations"
           count={customerWaitingCount}
+          tourId="nav-booking"
         />
         
       </div>
       <div className="flex relative">        
         <NavLink href="/dashboard/emails" label="Emails" />
-        <NavLink href="/dashboard/client" label="Mes clients" />
+        <NavLink href="/dashboard/client" label="Mes clients" tourId="nav-clients" />
         <NavLink href="/dashboard/spot" label="Lieux" />
         <NavLink href="/dashboard/activity" label="Activités" />
 

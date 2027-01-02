@@ -29,6 +29,8 @@ const UserSchema = new Schema<IUser>(
       enum: ["GERANT", "SALARIE"],
       default: "SALARIE",
     },
+    // Identifiants des tutos déjà vus, pour ne pas les relancer tout seuls.
+    completedTutorials: { type: [String], default: [] },
   },
   { timestamps: true }
 );

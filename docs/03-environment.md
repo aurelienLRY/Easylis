@@ -18,6 +18,7 @@ Les modèles versionnés sont :
 | `NEXT_API_OUT_SERVICES` | Jeton des API externes |
 | `SMTP_*` | Envoi d'emails |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | OAuth Calendar |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | Notifications push des réservations en attente |
 
 ## Photos
 

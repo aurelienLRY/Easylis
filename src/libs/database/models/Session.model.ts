@@ -12,6 +12,9 @@ const sessionSchema = new Schema<ISession>({
   placesReserved: { type: Number, required: true, default: 0 },
   type_formule: { type: String, required: true },
   duration: { type: String, required: true },
+  // Responsable actuel : compte staff, ou site web si la demande vient du marchand.
+  handledByUserId: { type: String, default: null },
+  handledBySource: { type: String, default: null },
 });
 
 export const Session =

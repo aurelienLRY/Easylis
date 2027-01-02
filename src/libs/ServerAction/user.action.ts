@@ -54,9 +54,8 @@ export const xssUser = async (user: IUser): Promise<IUser | object> => {
 };
 
 /**
- * Update the user
- * @param user - The user to update
- * @returns The update result
+ * Met à jour le profil.
+ * Le mot de passe, le rôle et les tutos déjà vus ne peuvent pas être écrasés ici.
  */
 export const UPDATE_USER = async (
   id: string,
@@ -89,6 +88,8 @@ export const UPDATE_USER = async (
     delete payload.password;
     delete payload.role;
     delete payload.roleCode;
+    // Le tuto se marque uniquement via /api/tutorial, jamais par une édition de profil.
+    delete payload.completedTutorials;
 
     await connectDBOnce();
     const updatedUser: IUser | null = await User.findByIdAndUpdate(
