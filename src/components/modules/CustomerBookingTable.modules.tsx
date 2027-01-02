@@ -13,6 +13,7 @@ import {
   GlobalPriceBadge,
   StatusBadge,
   ValidateButton,
+  HandlerBadge,
 } from "@/components";
 
 /* Hooks */
@@ -110,6 +111,7 @@ export const CustomerBookingTable = ({
             <motion.table className="min-w-full">
               <thead className="bg-slate-300 dark:bg-sky-600 text-white">
                 <tr>
+                  <th className="text-center py-2 px-2">Suivi</th>
                   <th className="text-center py-2 px-2">Nom</th>
                   <th className="text-center py-2 px-1">Contact</th>
                   <th className="text-center py-2 px-1">Status</th>
@@ -125,6 +127,9 @@ export const CustomerBookingTable = ({
                     key={index}
                     className="h-16 border-b rounded-md border-slate-300 dark:border-sky-700 hover:bg-slate-200 dark:hover:bg-orange-500 transition-all duration-300"
                   >
+                    <td className="text-center px-2">
+                      <HandlerBadge handler={customerSession.handler} />
+                    </td>
                     <td className="text-center px-2">
                       <div className="flex flex-col text-xl font-bold">
                         <span>

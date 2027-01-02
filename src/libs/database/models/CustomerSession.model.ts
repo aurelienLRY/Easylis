@@ -38,6 +38,9 @@ const CustomerSessionSchema = new mongoose.Schema<ICustomerSession>({
   privacyAcceptedAt: { type: Date, required: false, default: null },
   privacyPolicyVersion: { type: String, required: false, default: null },
   anonymizedAt: { type: Date, required: false, default: null },
+  // Responsable actuel de la réservation, sans empêcher une autre intervention.
+  handledByUserId: { type: String, default: null },
+  handledBySource: { type: String, default: null },
 });
 
 /**

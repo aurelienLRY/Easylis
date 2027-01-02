@@ -55,5 +55,28 @@ export {
 export { capitalizeFirstLetter } from "@/utils/typo.utils";
 
 export { checkAvatarExists, uploadAvatarAction } from "@/utils/avatar.utils";
+export {
+  buildHandlerInitials,
+  buildUserHandler,
+  buildWebsiteHandler,
+  hasCustomAvatar,
+  inferHandledBySource,
+  resolveHandlerAvatar,
+} from "@/utils/handler.utils";
+export {
+  CURRENT_TUTORIAL_ID,
+  TUTORIAL_OPEN_MENU_EVENT,
+  TUTORIAL_REPLAY_EVENT,
+  dispatchTourMenu,
+  dispatchTourReplay,
+  getTutorialSteps,
+  hasCompletedTutorial,
+  markTutorialCompleted,
+} from "@/utils/tutorial.utils";
+export {
+  buildPendingBookingNotification,
+  canReceiveStaffNotifications,
+  isValidPushSubscription,
+} from "@/utils/notification.utils";
 
 export { getMockData } from "@/utils/mock.utils";

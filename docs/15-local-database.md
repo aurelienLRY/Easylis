@@ -46,6 +46,8 @@ Le script refuse toute URI qui n'est pas `localhost` ou `127.0.0.1`.
 
 ## Compte salarié de démonstration
 
+`npm run db:migrate-interventions` reprend le suivi des anciennes fiches, uniquement sur la base locale. Le seed local attribue déjà un responsable à chaque session et réservation de démo.
+
 Après `npm run dev:seed` :
 
 | Champ | Valeur |
@@ -54,7 +56,7 @@ Après `npm run dev:seed` :
 | Mot de passe | `Test1234!` |
 | Rôle | `SALARIE` |
 
-Le gérant local reste `zoe@example.com` / `Test1234!`.
+Le gérant local reste `zoe@example.com` / `Test1234!`. Le seed remet aussi `completedTutorials` à vide, pour revoir le tuto des nouveautés. Les notifications push demandent les clés VAPID locales, voir [Notifications de réservation](./19-notifications.md).
 
 ## Ce qui ne change pas
 

@@ -17,8 +17,8 @@ L'assistant demande :
 | Nom de la société | Affiché dans l'en-tête, les mentions légales et les emails |
 | Adresse | Mentions légales |
 | SIRET | Mentions légales |
-| Email | Contact public et référent par défaut |
-| Téléphone | Emails |
+| Email de la société | Contact public, toujours repris dans les emails |
+| Contact public | Téléphone de la société, repris dans les emails |
 | Email du référent données | Politique de confidentialité |
 | Compte gérant | Identifiant, email, nom, mot de passe (8 caractères minimum) |
 
@@ -86,7 +86,7 @@ Les photos de session restent gérées par l'API de stockage externe déjà en p
 - `/mentions-legales`, `/confidentialite` : identité issue des paramètres
 - en-tête : nom et logo de la société
 - pied de page : Easylis
-- emails : raison sociale
+- emails : raison sociale, email et téléphone de la société ; signature avec prénom et nom
 
 ## Tests associés
 
@@ -103,6 +103,9 @@ Fichiers :
 - `tests/integration/media-api.test.ts`
 - `tests/integration/settings-staff-api.test.ts`
 - `tests/integration/backup-api.test.ts`
+- `tests/unit/handler.utils.test.ts`
+- `tests/unit/email.branding.test.ts`
+- `tests/integration/intervention-tracking.test.ts`
 - `tests/unit/backup.zip.test.ts`
 - `tests/integration/avatar-storage.test.ts`
 

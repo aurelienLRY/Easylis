@@ -9,6 +9,7 @@ import {
   DetailButton,
   EditButton,
   DeleteButton,
+  HandlerBadge,
 } from "@/components";
 
 /* utils & types */
@@ -40,7 +41,8 @@ export const CustomerTables_Session = ({
     <table className="rounded-xl w-full">
       <thead className="bg-slate-300 dark:bg-sky-600 text-white rounded-t-xl">
         <tr>
-          <th className=" text-center py-2 px-2 first:rounded-tl-xl">Nom</th>
+          <th className=" text-center py-2 px-2 first:rounded-tl-xl">Suivi</th>
+          <th className=" text-center py-2 px-2">Nom</th>
           <th className="text-center py-2 px-1">Contact</th>
           <th className="text-center py-2 px-1">Status</th>
           <th className="text-center py-2 px-1">Enregistré par</th>
@@ -55,6 +57,11 @@ export const CustomerTables_Session = ({
             key={index}
             className="h-16 border-b rounded-md border-slate-300 dark:border-sky-700 hover:bg-slate-200 dark:hover:bg-orange-500 transition-all duration-300"
           >
+            <td className="text-center px-2">
+              <div className="flex justify-center">
+                <HandlerBadge handler={customerSession.handler} />
+              </div>
+            </td>
             <td className="text-center px-2">
               <div className="flex flex-col text-xl font-bold">
                 <span>

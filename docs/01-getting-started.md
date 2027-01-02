@@ -36,6 +36,8 @@ Si la base ne contient encore aucun compte, la première visite ouvre `/install`
 | `npm run dev:db` | Base Mongo locale persistante |
 | `npm run dev` | Serveur de développement |
 | `npm run dev:seed` | Jeu de démo local : salarié, sessions, historique N-1 / N-2 |
+| `npm run db:migrate-interventions` | Reprend le suivi des sessions et réservations |
+| `npm run vapid:ensure` | Ajoute les clés VAPID locales si elles manquent |
 | `npm run build` | Build de production |
 | `npm run start` | Serveur de production |
 | `npm run ts-check` | Vérification TypeScript |

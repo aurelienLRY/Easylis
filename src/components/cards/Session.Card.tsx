@@ -13,6 +13,7 @@ import {
   DeleteButton,
   ToasterAction,
   ValidateButton,
+  HandlerBadge,
 } from "@/components";
 import {
   calculateSessionIncome,
@@ -57,7 +58,7 @@ const SessionHeader = ({
   placesReserved?: number;
   revenue?: number;
 }) => (
-  <div className="w-full flex flex-col">
+  <div className="w-full flex flex-col pt-6">
     <p className="text-center text-xl font-semibold m-0">{title}</p>
     {placesReserved && (
       <small className="text-xs font-light text-orange-500 text-center">
@@ -178,6 +179,7 @@ type Props = {
   addCustomerModal: (session: ISessionWithDetails) => void;
   canceledCustomerModal: (session: ISessionWithDetails) => void;
   photoModal: (session: ISessionWithDetails) => void;
+  tourTarget?: boolean;
 };
 
 /**
@@ -192,6 +194,7 @@ export const SessionCard = ({
   addCustomerModal,
   canceledCustomerModal,
   photoModal,
+  tourTarget = false,
 }: Props) => {
   const [calculateRevenue, setCalculateRevenue] = useState(0);
   const { updateSessionWithDetails, deleteSessionWithDetails } =
@@ -291,7 +294,7 @@ export const SessionCard = ({
 
   const cardClassName = useMemo(() => {
     const baseClass =
-      "flex flex-col justify-between gap-4 w-full max-w-[400px] box-border";
+      "relative flex flex-col justify-between gap-4 w-full max-w-[400px] box-border";
     if (sessionStatus.isArchived)
       return `${baseClass} opacity-60 border-e-8 border-red-500`;
     if (sessionStatus.isPending)
@@ -303,6 +306,11 @@ export const SessionCard = ({
 
   return (
     <ItemCard className={cardClassName}>
+      <HandlerBadge
+        handler={sessionWithDetails.handler}
+        className="absolute top-2 left-2 z-10"
+        tourId={tourTarget ? "handler-badge" : undefined}
+      />
       <SessionHeader
         title={sessionWithDetails.activity.name}
         placesReserved={

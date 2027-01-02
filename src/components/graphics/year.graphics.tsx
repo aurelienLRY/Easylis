@@ -208,6 +208,7 @@ const ChartWithData = () => {
               n2={compareN2}
               onN1Change={setCompareN1}
               onN2Change={setCompareN2}
+              tourId="stats-compare"
             />
           </div>
         </div>

@@ -6,6 +6,7 @@ import {
   ProfilForm,
   ChangePassword,
   CalendarCard,
+  NotificationSettings,
 } from "@/components";
 
 export default function Page() {
@@ -19,6 +20,7 @@ export default function Page() {
         </ItemCard>
         <ChangePassword />
       </div>
+      <NotificationSettings />
       <CalendarCard className="max-w-[1400px]" />
     </section>
   );

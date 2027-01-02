@@ -18,6 +18,17 @@ La pipeline GitHub Actions est définie dans `.github/workflows/ci.yml`.
 
 Le workflow `cd.yml` est manuel (`workflow_dispatch`). Il déclenche le webhook Coolify si le secret `COOLIFY_WEBHOOK` est défini sur l'environnement GitHub ciblé.
 
+## Protection des branches
+
+Les rulesets GitHub exigent, avant tout merge vers `STAGING`, `PRE-PRODUCTION` ou `PRODUCTION` :
+
+- une pull request
+- les checks `Qualité (types + tests)`, `Lint` et `Build Next.js`
+- le check `Contrôle du flux de branches` pour `PRE-PRODUCTION` et `PRODUCTION`
+- une branche à jour par rapport à la cible
+
+Un merge vers `PRODUCTION` n'est possible que depuis `PRE-PRODUCTION`, après succès de ces tests.
+
 ## Secrets GitHub à prévoir plus tard
 
 Pour un déploiement réel, ajouter dans GitHub :

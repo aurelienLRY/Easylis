@@ -95,6 +95,15 @@ Cette page recense les fonctions exportées. Chaque fonction publique du code po
 | `filterSessionsForDashboard` | 4 prochaines sessions actives |
 | `classifySpots` / `classifyActivities` / `getSessionByStatus` | Agrégats dashboard |
 | `buildYearlyComparisonSeries` | Série annuelle + N-1 / N-2 |
+| `buildHandlerInitials` | Initiales de la pastille responsable |
+| `getTutorialSteps` | Étapes du tuto selon le rôle, cloche des notifications comprise |
+| `hasCompletedTutorial` | Indique si le compte a déjà vu le tuto |
+| `canReceiveStaffNotifications` | Destinataires des notifications, hors super admin |
+| `buildPendingBookingNotification` | Texte de la réservation web en attente |
+| `savePushSubscription` / `sendStaffPush` / `notifyPendingWebsiteBooking` | Appareils du compte et envoi push |
+| `isCurrentBrowserSubscribed` / `dismissNotificationBanner` | État de ce navigateur et refus du bandeau |
+| `recordStaffIntervention` | Journalise l'intervention du compte connecté |
+| `migrateInterventionTracking` | Reprend les fiches sans suivi |
 | `buildMonthlyComparisonSeries` | Série mensuelle + mêmes jours N-1 / N-2 |
 | `buildSpotYearComparison` | Fréquentation des lieux sur 3 ans |
 | `calculateChartSessionMetrics` | CA et clients d'une session, hors annulations |

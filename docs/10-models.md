@@ -14,6 +14,7 @@ Compte back-office.
 | `firstName`, `lastName`, `phone` | Chiffrés à l'écriture, déchiffrés à la lecture |
 | `calendar`, `tokenCalendar`, `tokenRefreshCalendar` | Intégration Google |
 | `role`, `roleCode` | Rôle `GERANT` ou `SALARIE` |
+| `completedTutorials` | Identifiants des tutos déjà vus |
 
 Hooks : `pre("save")`, `pre("findOneAndUpdate")`, `post("find")`, `post("findOne")`.
 
@@ -27,7 +28,7 @@ Lieu : nom, description, activités pratiquées, photo, GPS, points de rendez-vo
 
 ## Session
 
-Créneau : statut, date, horaires, activité, spot, places, formule, durée.
+Créneau : statut, date, horaires, activité, spot, places, formule, durée. `handledByUserId` et `handledBySource` indiquent qui s'en occupe.
 
 ## CustomerSession
 
@@ -36,6 +37,8 @@ Réservation.
 Chiffrés : `last_name`, `first_names`, `email`, `phone`, `people_list.size`, `people_list.weight`.
 
 Champs RGPD : `privacyAcceptedAt`, `privacyPolicyVersion`, `anonymizedAt`.
+
+Suivi : `handledByUserId`, `handledBySource` (`user` ou `website`).
 
 ## EventCalendar
 
@@ -62,9 +65,17 @@ Document unique (`key: "app"`).
 | `installed` | Première installation terminée |
 | `brandName` | Nom du logiciel, conservé pour Easylis |
 | `companyName` | Nom de la société affiché dans l'en-tête |
-| `companyName`, `address`, `siret`, `email`, `phone` | Identité de l'exploitant |
+| `companyName`, `address`, `siret`, `email`, `phone` | Identité de l'exploitant. L'email et le téléphone sont le contact public des emails |
 | `dpoEmail` | Référent données |
 | `logoPath` | Chemin relatif dans le stockage, ex. `branding/logo.webp` |
+
+## InterventionLog
+
+Journal des interventions sur une session ou une réservation. Voir [Suivi des interventions](./17-intervention-tracking.md).
+
+## PushSubscription
+
+Navigateur enregistré pour les notifications. `userId` désigne le compte, `endpoint` désigne l'appareil. Un compte peut avoir un ordinateur et un téléphone. Voir [Notifications de réservation](./19-notifications.md).
 
 ## SessionPhoto
 

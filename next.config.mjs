@@ -44,4 +44,6 @@ export default withPWA({
   register: true,
   skipWaiting: true,
   disable: process.env.NODE_ENV === "development",
+  // En production, le SW PWA importe worker/index.js pour les notifications.
+  customWorkerSrc: "worker",
 })(nextConfig);
