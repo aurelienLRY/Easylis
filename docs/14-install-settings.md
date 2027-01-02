@@ -35,7 +35,7 @@ Si des comptes existent déjà, l'application est considérée comme installée.
 
 ## Paramètres
 
-Le gérant retrouve ces informations dans `/dashboard/setting`. Le nom de la société et le logo se changent ici. L'en-tête affiche le nom de la société. Le pied de page conserve **Easylis**, nom du logiciel. Chaque écran d'administration (paramètres, équipe, RGPD) commence par une introduction, et chaque bloc a un encart **À quoi ça sert ?**.
+Le gérant retrouve ces informations dans `/dashboard/setting`. Le nom de la société et le logo se changent ici. L'en-tête affiche le nom de la société, puis en dessous **Easylis, logiciel d'aide à la planification**, en plus petit et en italique. Le pied de page conserve **Easylis**, nom du logiciel. Chaque écran d'administration (paramètres, équipe, RGPD) commence par une introduction, et chaque bloc a un encart **À quoi ça sert ?**.
 
 Le menu du tableau de bord ne contient que les écrans métier : Dashboard, Sessions, Réservations, Emails, Mes clients, Lieux, Activités. Le **Menu** en haut à droite donne accès à **Gérer mon compte**, et pour le gérant à **Paramètres de l'application**, **Gérer mes équipes** et **Suivi de mes données**.
 
@@ -84,7 +84,7 @@ Les photos de session restent gérées par l'API de stockage externe déjà en p
 - `/dashboard/setting` : paramètres
 - `/dashboard/staff` : équipe
 - `/mentions-legales`, `/confidentialite` : identité issue des paramètres
-- en-tête : nom et logo de la société
+- en-tête : nom et logo de la société, puis en dessous, plus petit et en italique, « Easylis, logiciel d'aide à la planification »
 - pied de page : Easylis
 - emails : raison sociale, email et téléphone de la société ; signature avec prénom et nom
 

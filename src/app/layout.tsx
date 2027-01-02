@@ -70,7 +70,7 @@ export default async function RootLayout({
             <ThemeSync />
             <InstallGate />
             <Header />
-            <main className="flex flex-col items-center justify-center  box-border mt-4 md:mt-16 scroll-smooth min-h-[89vh]">
+            <main className="flex flex-col items-center justify-center  box-border mt-4 md:mt-20 scroll-smooth min-h-[89vh]">
             {children}
             </main>
             <Footer />
