@@ -17,7 +17,7 @@ Navigateur
 MongoDB
   ├─ développement : base locale `easylis_dev`
   └─ production / staging : Atlas, URI de l'hébergeur
-storage/   (avatars et logo, hors public)
+storage/   (avatars et logo, hors public, copie durable dans MongoDB)
 ```
 
 ## Dossiers principaux
@@ -35,7 +35,7 @@ storage/   (avatars et logo, hors public)
 | `src/proxy.ts` | Protection `/dashboard`, CORS, token API externe, pages gérant |
 | `src/libs/settings` | Paramètres d'installation et marque |
 | `src/libs/roles` | Rôles gérant / salarié |
-| `src/libs/storage` | Fichiers hors `public` |
+| `src/libs/storage` | Fichiers hors `public`, copie durable en base |
 | `storage/` | Avatars et logo |
 
 ## Données métier

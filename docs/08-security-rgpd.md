@@ -29,7 +29,7 @@ Pages publiques : `/confidentialite`, `/mentions-legales`, `/cookies`, `/donnees
 - Bandeau cookies limité aux cookies nécessaires
 - Pages et API RGPD réservées au gérant
 - Sauvegarde et export des données réservés au gérant, fichiers à conserver hors ligne
-- Avatars stockés hors `public`, restitution `/api/media/avatars/*` avec session
+- Avatars stockés hors `public`, restitution `/api/media/avatars/*` avec session ; copie durable en base pour survivre à un redéploiement
 
 ## Droits des personnes
 

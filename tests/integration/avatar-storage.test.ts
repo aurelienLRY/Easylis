@@ -1,14 +1,29 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import fs from "fs";
 import os from "os";
 import path from "path";
+import mongoose from "mongoose";
+import { MongoMemoryServer } from "mongodb-memory-server";
 import sharp from "sharp";
+import { connectDBOnce } from "@/libs/database/setting.mongoose";
 import { uploadAvatarAction } from "@/utils/avatar.utils";
 import { readMediaFile } from "@/libs/storage/media";
 
 describe("upload d'avatar hors public", () => {
   let storageDir: string;
+  let mongo: MongoMemoryServer;
   const originalStorageDir = process.env.STORAGE_DIR;
+
+  beforeAll(async () => {
+    mongo = await MongoMemoryServer.create();
+    process.env.MONGODB_URI = mongo.getUri();
+    await connectDBOnce();
+  }, 60000);
+
+  afterAll(async () => {
+    await mongoose.disconnect();
+    await mongo.stop();
+  });
 
   beforeEach(async () => {
     storageDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "easylis-avatar-"));

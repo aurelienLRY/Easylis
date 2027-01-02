@@ -94,7 +94,7 @@ DELETE /api/user - Supprimer un utilisateur
 
 ### 🔔 `notifications/` - Notifications de réservation
 **Fonction :** Enregistrer chaque navigateur du compte, ordinateur ou téléphone.
-- **`GET /api/notifications`** : éligibilité, clé publique VAPID, nombre d'appareils
+- **`GET /api/notifications`** : éligibilité, clé publique VAPID, nombre d'appareils. Si les clés manquent, elles sont créées en base
 - **`POST /api/notifications`** : enregistre le navigateur courant
 - **`DELETE /api/notifications`** : retire le navigateur courant
 
@@ -105,8 +105,12 @@ Le super admin n'est pas destinataire. Détail : `docs/19-notifications.md`.
 - **Responsabilités :**
   - Upload d'avatars utilisateurs
   - Validation des types de fichiers
-  - Stockage sécurisé
+  - Stockage sécurisé hors `public`, avec copie durable en base
   - Conversion d'images
+
+### 🖼️ `media/` - Restitution des images
+**Fonction :** Relire le logo et les avatars stockés hors `public`.
+- **`GET /api/media/*`** : le logo est public ; les avatars exigent une session. Si le disque a été vidé, le fichier est relu en base.
 
 #### Fichiers :
 - **`route.ts`** - Upload de fichiers

@@ -9,7 +9,7 @@ Cette page documente les **fonctions exportées**. Les détails d'implémentatio
 - `GET_USER_BY_ID` : lecture par identifiant
 - `UPDATE_USER` : mise à jour du profil
 - `/api/tutorial` : lecture et enregistrement du tuto des nouveautés
-- `/api/notifications` : enregistrement des navigateurs et notifications de réservation
+- `/api/notifications` : enregistrement des navigateurs et notifications de réservation. Les clés VAPID manquantes sont créées en base
 
 ### Activités
 - `GET_ACTIVITIES`, `GET_ACTIVITY_BY_ID`
@@ -72,7 +72,7 @@ Chaque action de mutation valide les données (Yup) puis applique une sanitizati
 
 - `getAppSettings` / `saveAppSettings` / `isAppInstalled` / `getPublicBranding`
 - `ensureRoles` / `ensureUserRoles`
-- `getStorageRoot` / `writeStorageFile` / `readMediaFile`
+- `getStorageRoot` / `writeStorageFile` / `readMediaFile` / `persistMediaFile`
 - Détail : [Installation, paramètres et rôles](./14-install-settings.md)
 
 ## Proxy

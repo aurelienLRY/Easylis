@@ -100,7 +100,7 @@ Cette page recense les fonctions exportées. Chaque fonction publique du code po
 | `hasCompletedTutorial` | Indique si le compte a déjà vu le tuto |
 | `canReceiveStaffNotifications` | Destinataires des notifications, hors super admin |
 | `buildPendingBookingNotification` | Texte de la réservation web en attente |
-| `savePushSubscription` / `sendStaffPush` / `notifyPendingWebsiteBooking` | Appareils du compte et envoi push |
+| `resolveVapidConfig` / `savePushSubscription` / `sendStaffPush` / `notifyPendingWebsiteBooking` | Clés VAPID, appareils du compte et envoi push |
 | `isCurrentBrowserSubscribed` / `dismissNotificationBanner` | État de ce navigateur et refus du bandeau |
 | `recordStaffIntervention` | Journalise l'intervention du compte connecté |
 | `migrateInterventionTracking` | Reprend les fiches sans suivi |
@@ -123,7 +123,8 @@ Cette page recense les fonctions exportées. Chaque fonction publique du code po
 | `ensureRoles` / `ensureUserRoles` | Table des rôles et attribution |
 | `isManagerPath` / `isManagerRole` | Contrôle d'accès gérant |
 | `getStorageRoot` / `resolveStorageFile` / `toMediaUrl` | Chemins média |
-| `writeStorageFile` / `readMediaFile` / `deleteStorageFile` | Fichiers hors `public` |
+| `writeStorageFile` / `readMediaFile` / `deleteStorageFile` | Fichiers hors `public`, avec copie durable en base |
+| `persistMediaFile` / `readPersistedMediaFile` | Relecture du logo et des avatars après un redéploiement |
 | `getStaffUser` / `getManagerUser` | Compte connecté et rôle gérant |
 | `setEmailBranding` / `getEmailBranding` | Marque utilisée dans les emails |
 | `createResponse` | Réponse API standardisée |
@@ -169,7 +170,7 @@ Voir [API](./07-api.md). Chaque handler exporté (`GET`, `POST`, `PUT`, `DELETE`
 | Fonction | Rôle |
 |---|---|
 | `dumpRawDatabase` | Dump Mongo brut de toutes les collections |
-| `listStorageBackupFiles` | Avatars et logo hors `public` |
+| `listStorageBackupFiles` | Avatars et logo, disque puis copie en base |
 | `buildBackupArchive` | Archive ZIP base + fichiers |
 | `buildReadableExport` | Export JSON lisible |
 | `createZip` | Archive ZIP sans dépendance externe |
