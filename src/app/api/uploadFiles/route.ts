@@ -3,6 +3,8 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/api/auth/auth";
 import { uploadAvatarAction } from "@/utils";
 import { ICallback } from "@/types";
+import { User } from "@/libs/database/models/User.model";
+import { connectDBOnce } from "@/libs/database/setting.mongoose";
 
 /**
  * Upload de l'avatar de l'utilisateur connecté.
@@ -27,10 +29,14 @@ export async function POST(
   const userId = session.user._id as string;
 
   const formData = await request.formData();
-  console.log("formData server", formData);
 
-  // Appeler la fonction pour traiter l'upload de l'avatar
-  const result = await uploadAvatarAction(formData, userId);
+  await connectDBOnce();
+  const currentUser = await User.findById(userId);
+  const result = await uploadAvatarAction(
+    formData,
+    userId,
+    currentUser?.avatar
+  );
   console.log("result", result);
 
   if (result.success && result.data) {

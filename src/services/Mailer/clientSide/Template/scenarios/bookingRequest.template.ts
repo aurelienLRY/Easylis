@@ -3,6 +3,7 @@ import {
   ITemplateData,
 } from "../types";
 import { formatDate } from "../utils";
+import { getEmailBranding } from "@/libs/settings/emailBranding";
 
 /**
  * Template email : demande de réservation depuis le site marchand.
@@ -15,7 +16,7 @@ export const bookingRequestTemplate = (
     title: `Confirmation de votre demande de réservation pour l’activité ${session.activity.name}`,
     content: `
       <p>Bonjour ${customer.first_names},</p>
-      <p>Occitanie Évasion vous remercie pour votre demande de réservation pour l'activité "${
+      <p>${getEmailBranding().companyName} vous remercie pour votre demande de réservation pour l'activité "${
         session.activity.name
       }" le ${new Date(session.date).toLocaleDateString('fr-FR', {timeZone: 'Europe/Paris'})} pour ${
       customer.number_of_people

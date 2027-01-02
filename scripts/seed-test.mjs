@@ -72,6 +72,7 @@ const userSchema = new mongoose.Schema(
     calendar: { type: Boolean, default: false },
     tokenCalendar: { type: String, default: null },
     tokenRefreshCalendar: { type: String, default: null },
+    roleCode: { type: String, default: "GERANT" },
   },
   { timestamps: true }
 );
@@ -92,6 +93,7 @@ await User.findOneAndUpdate(
     password: hashedPassword,
     firstName,
     lastName,
+    roleCode: "GERANT",
   },
   { upsert: true, returnDocument: "after" }
 );

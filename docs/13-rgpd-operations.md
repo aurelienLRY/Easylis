@@ -2,7 +2,9 @@
 
 ## Suivi quotidien
 
-1. Ouvrir `/dashboard/rgpd`
+La page `/dashboard/rgpd` affiche une introduction et, sous chaque outil, un encart **À quoi ça sert ?**.
+
+1. Ouvrir le **Menu**, puis **Suivi de mes données** (`/dashboard/rgpd`)
 2. Traiter les demandes ouvertes avant l'échéance
 3. Vérifier les réservations sans consentement tracé
 4. Consulter le journal d'audit

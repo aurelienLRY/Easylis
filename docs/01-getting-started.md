@@ -4,7 +4,7 @@
 
 - Node.js **>= 18** (Node 22 recommandé)
 - npm
-- Accès à une base MongoDB (locale de test ou Atlas)
+- MongoDB local de développement (`npm run dev:db`), sans Atlas ni Docker
 - Optionnel : Docker, pour lancer Mongo de test via `docker-compose.test.yml`
 
 ## Installation
@@ -19,16 +19,23 @@ Renseigner ensuite les variables décrites dans [Variables d'environnement](./03
 ## Lancer l'application
 
 ```bash
+npm run dev:db
 npm run dev
 ```
 
+En développement, `MONGODB_URI` doit pointer vers `mongodb://127.0.0.1:27017/easylis_dev`. `NEXTAUTH_URL` doit valoir `http://localhost:3000`, et `NEXTAUTH_SECRET` doit être renseigné. Les instances déjà en production gardent leur URI Atlas côté hébergeur.
+
 L'application est disponible sur [http://localhost:3000](http://localhost:3000).
+
+Si la base ne contient encore aucun compte, la première visite ouvre `/install`. L'exploitant y saisit son identité (raison sociale, adresse, SIRET) et crée le compte gérant. Voir [Installation, paramètres et rôles](./14-install-settings.md).
 
 ## Scripts utiles
 
 | Script | Rôle |
 |---|---|
+| `npm run dev:db` | Base Mongo locale persistante |
 | `npm run dev` | Serveur de développement |
+| `npm run dev:seed` | Jeu de démo local : salarié, sessions, historique N-1 / N-2 |
 | `npm run build` | Build de production |
 | `npm run start` | Serveur de production |
 | `npm run ts-check` | Vérification TypeScript |

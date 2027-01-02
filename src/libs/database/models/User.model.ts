@@ -23,6 +23,12 @@ const UserSchema = new Schema<IUser>(
     calendar: { type: Boolean, default: false },
     tokenCalendar: { type: String, default: null },
     tokenRefreshCalendar: { type: String, default: null },
+    role: { type: Schema.Types.ObjectId, ref: "Role", default: null },
+    roleCode: {
+      type: String,
+      enum: ["GERANT", "SALARIE"],
+      default: "SALARIE",
+    },
   },
   { timestamps: true }
 );

@@ -14,8 +14,8 @@ export const metadata = {
 /**
  * Politique de confidentialité publique.
  */
-export default function PrivacyPage() {
-  const controller = getDataController();
+export default async function PrivacyPage() {
+  const controller = await getDataController();
 
   return (
     <LegalPage title="Politique de confidentialité">

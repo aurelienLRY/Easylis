@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { connectDBOnce, GdprAuditLog } from "@/libs/database";
-import { getStaffSession } from "@/libs/rgpd/auth";
+import { getManagerUser } from "@/libs/rgpd/auth";
 
 /**
  * Liste les dernières actions RGPD journalisées.
  */
 export async function GET() {
-  const session = await getStaffSession();
-  if (!session?.user?.id) {
+  const manager = await getManagerUser();
+  if (!manager) {
     return NextResponse.json({ success: false, error: "Non autorisé" }, { status: 401 });
   }
 

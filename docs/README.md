@@ -19,6 +19,9 @@ Le wiki GitHub natif (`https://github.com/aurelienLRY/Easylis/wiki`) se synchron
 11. [Catalogue des fonctions](./11-functions.md)
 12. [Contribuer](./12-contributing.md)
 13. [Exploitation RGPD](./13-rgpd-operations.md)
+14. [Installation, paramètres et rôles](./14-install-settings.md)
+15. [Base de données locale](./15-local-database.md)
+16. [Statistiques du dashboard](./16-dashboard-stats.md)
 
 ## Branches
 

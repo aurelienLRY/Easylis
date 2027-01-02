@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { useProfile } from "@/store";
 /* icons */
 import { FaCloudUploadAlt } from "react-icons/fa";
+import { resolveAvatarSrc } from "@/utils/avatarUrl";
 
 /**
  * Ce composant gère le système d'avatar pour les utilisateurs.
@@ -93,7 +94,7 @@ export const AvatarSystem = () => {
 
   useEffect(() => {
     if (profile?.avatar) {
-      checkAvatarExists(`/${profile?.avatar}`).then((url) => {
+      checkAvatarExists(resolveAvatarSrc(profile.avatar)).then((url) => {
         setAvatarUrl(url);
       });
     }
@@ -109,6 +110,7 @@ export const AvatarSystem = () => {
               alt="Preview"
               width={100}
               height={100}
+              unoptimized
               className="rounded-full object-cover h-24 w-24"
             />
             {isSubmitting ? (

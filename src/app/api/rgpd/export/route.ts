@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getStaffSession } from "@/libs/rgpd/auth";
+import { getManagerUser } from "@/libs/rgpd/auth";
 import { exportSubjectData } from "@/libs/rgpd/subjectRights";
 import { writeGdprAudit } from "@/libs/rgpd/audit";
 
@@ -7,8 +7,8 @@ import { writeGdprAudit } from "@/libs/rgpd/audit";
  * Exporte le dossier d'une personne pour le droit d'accès / portabilité.
  */
 export async function GET(request: NextRequest) {
-  const session = await getStaffSession();
-  if (!session?.user?.id) {
+  const manager = await getManagerUser();
+  if (!manager) {
     return NextResponse.json({ success: false, error: "Non autorisé" }, { status: 401 });
   }
 
@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
   const data = await exportSubjectData(email);
   await writeGdprAudit({
     action: "subject.export",
-    actorId: session.user.id,
+    actorId: String(manager._id),
     subjectEmail: email,
   });
 

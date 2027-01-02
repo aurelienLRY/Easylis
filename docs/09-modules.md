@@ -47,11 +47,23 @@ Chaque action de mutation valide les données (Yup) puis applique une sanitizati
 | `calculateSessionsIncome` | CA d'une liste de sessions |
 | `capitalizeFirstLetter` | Normalisation des noms |
 | `cn` | Fusion de classes CSS |
+| `uploadAvatarAction` | Enregistre l'avatar dans `storage/avatars` |
+| `resolveAvatarSrc` | URL d'affichage, anciens chemins `public` compris |
+| `buildYearlyComparisonSeries` / `buildMonthlyComparisonSeries` / `buildSpotYearComparison` | Comparaison des stats avec N-1 et N-2 |
 
 ## Base de données
 
 - `connectDB` / `connectDBOnce` : connexion Mongoose réutilisée
 - Les modèles chiffrent à l'écriture et déchiffrent à la lecture
+- `AppSettings` : identité de l'exploitant
+- `Role` : gérant et salarié
+
+## Installation, paramètres et médias
+
+- `getAppSettings` / `saveAppSettings` / `isAppInstalled` / `getPublicBranding`
+- `ensureRoles` / `ensureUserRoles`
+- `getStorageRoot` / `writeStorageFile` / `readMediaFile`
+- Détail : [Installation, paramètres et rôles](./14-install-settings.md)
 
 ## Proxy
 
@@ -60,6 +72,7 @@ Chaque action de mutation valide les données (Yup) puis applique une sanitizati
 1. gère le preflight CORS
 2. vérifie le Bearer des API externes
 3. exige un JWT NextAuth pour `/dashboard`
+4. refuse à un salarié `/dashboard/setting`, `/dashboard/rgpd` et `/dashboard/staff`
 
 ## Mailer
 

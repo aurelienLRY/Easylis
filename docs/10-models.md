@@ -13,6 +13,7 @@ Compte back-office.
 | `username` | Identifiant affiché |
 | `firstName`, `lastName`, `phone` | Chiffrés à l'écriture, déchiffrés à la lecture |
 | `calendar`, `tokenCalendar`, `tokenRefreshCalendar` | Intégration Google |
+| `role`, `roleCode` | Rôle `GERANT` ou `SALARIE` |
 
 Hooks : `pre("save")`, `pre("findOneAndUpdate")`, `post("find")`, `post("findOne")`.
 
@@ -47,6 +48,23 @@ Modèles d'emails par scénario, et journal des envois.
 ## GdprRequest / GdprAuditLog
 
 Demandes d'exercice de droits et journal d'audit des actions RGPD.
+
+## Role
+
+Table des rôles back-office : `GERANT`, `SALARIE`.
+
+## AppSettings
+
+Document unique (`key: "app"`).
+
+| Champ | Notes |
+|---|---|
+| `installed` | Première installation terminée |
+| `brandName` | Nom du logiciel, conservé pour Easylis |
+| `companyName` | Nom de la société affiché dans l'en-tête |
+| `companyName`, `address`, `siret`, `email`, `phone` | Identité de l'exploitant |
+| `dpoEmail` | Référent données |
+| `logoPath` | Chemin relatif dans le stockage, ex. `branding/logo.webp` |
 
 ## SessionPhoto
 

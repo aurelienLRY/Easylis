@@ -9,7 +9,18 @@ Les routes vivent dans `src/app/api`. La documentation historique plus détaill�
 | `/api/auth/[...nextauth]` | NextAuth |
 | `/api/auth/signup` | Création de compte, jeton `NEXT_API_TOKEN` obligatoire |
 | `/api/public/gdpr-request` | Demande publique d'exercice des droits |
-| `/api/rgpd/*` | Suivi, export, anonymisation, conservation, audit |
+| `GET /api/public/install-status` | État de la première installation |
+| `GET /api/public/branding` | Marque, logo et identité affichable |
+| `POST /api/install` | Première installation : identité + compte gérant |
+| `GET` / `PUT /api/settings` | Paramètres d'exploitation, gérant uniquement |
+| `POST /api/settings/logo` | Upload du logo hors `public` |
+| `GET /api/settings/backup` | Sauvegarde ZIP base + fichiers, gérant uniquement |
+| `GET /api/settings/export` | Export JSON lisible des données, gérant uniquement |
+| `GET /api/media/*` | Restitution des images stockées |
+| `GET /api/roles` | Table des rôles, session obligatoire |
+| `GET` / `POST /api/staff` | Équipe, gérant uniquement |
+| `PATCH /api/staff/:id` | Changement de rôle, gérant uniquement |
+| `/api/rgpd/*` | Suivi, export, anonymisation, conservation, audit, gérant uniquement |
 
 ## Métier
 
@@ -18,7 +29,7 @@ Les routes vivent dans `src/app/api`. La documentation historique plus détaill�
 | `/api/user` | Utilisateur courant |
 | `/api/session-photos` | Photos de session |
 | `/api/session-photos/share` | Partage email des photos |
-| `/api/uploadFiles` | Upload de fichiers |
+| `/api/uploadFiles` | Upload de l'avatar hors `public` |
 
 ## Google Calendar
 

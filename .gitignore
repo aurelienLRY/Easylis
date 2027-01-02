@@ -10,6 +10,9 @@
 /coverage
 .wiki-publish
 
+# base Mongo locale de développement
+/.data/
+
 # next.js
 /.next/
 /out/
@@ -44,8 +47,12 @@ next-env.d.ts
 AGENTS.md
 
 
-#avatar 
+#avatar
 /public/img/avatar
 public/workbox-*.js
 public/sw.js
+
+# fichiers uploadés hors public
+/storage/*
+!/storage/.gitkeep
 

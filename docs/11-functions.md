@@ -7,7 +7,7 @@ Cette page recense les fonctions exportées. Chaque fonction publique du code po
 | Fonction | Fichier | Rôle |
 |---|---|---|
 | `authOptions` | `src/app/api/auth/auth.ts` | Config NextAuth credentials + JWT |
-| `proxy` | `src/proxy.ts` | CORS, Bearer externe, protection `/dashboard` |
+| `proxy` | `src/proxy.ts` | CORS, Bearer externe, protection `/dashboard` et pages gérant |
 | `getAllowedOrigins` | `src/proxy.ts` | Origines CORS |
 | `getRouteConfig` | `src/proxy.ts` | Politique par route |
 | `handleCors` | `src/proxy.ts` | Preflight et contrôle du jeton |
@@ -94,11 +94,29 @@ Cette page recense les fonctions exportées. Chaque fonction publique du code po
 | `calculateNumberOfSessions` / `calculateInscrit` | Compteurs dashboard |
 | `filterSessionsForDashboard` | 4 prochaines sessions actives |
 | `classifySpots` / `classifyActivities` / `getSessionByStatus` | Agrégats dashboard |
+| `buildYearlyComparisonSeries` | Série annuelle + N-1 / N-2 |
+| `buildMonthlyComparisonSeries` | Série mensuelle + mêmes jours N-1 / N-2 |
+| `buildSpotYearComparison` | Fréquentation des lieux sur 3 ans |
+| `calculateChartSessionMetrics` | CA et clients d'une session, hors annulations |
+| `sumStatsChartPoints` | Totaux d'une série temporelle |
+| `shiftDateByYears` | Décale une date, `null` si le jour n'existe pas |
+| `isStatsSession` | Session prise en compte dans les stats |
 | `customerIsCancelled` / `customerIsWaiting` / `customerWaitingCount` | Statuts clients |
 | `getCustomerStatusDisplay` / `typeOfReservation` | Libellés UI |
 | `countAllWaitingCustomers` | Clients en attente, toutes sessions |
 | `createPhotoShareToken` / `verifyPhotoShareToken` | Liens photos signés |
-| `uploadAvatarAction` / `checkAvatarExists` | Avatar |
+| `uploadAvatarAction` / `checkAvatarExists` | Avatar hors `public` |
+| `resolveAvatarSrc` | URL d'affichage d'un avatar |
+| `getAppSettings` / `saveAppSettings` / `isAppInstalled` | Paramètres d'installation |
+| `getPublicBranding` | Marque publique |
+| `getNeutralSettings` / `hasLegalIdentity` | Valeurs neutres et contrôle de saisie |
+| `controllerFromSettings` / `getDataController` | Identité légale |
+| `ensureRoles` / `ensureUserRoles` | Table des rôles et attribution |
+| `isManagerPath` / `isManagerRole` | Contrôle d'accès gérant |
+| `getStorageRoot` / `resolveStorageFile` / `toMediaUrl` | Chemins média |
+| `writeStorageFile` / `readMediaFile` / `deleteStorageFile` | Fichiers hors `public` |
+| `getStaffUser` / `getManagerUser` | Compte connecté et rôle gérant |
+| `setEmailBranding` / `getEmailBranding` | Marque utilisée dans les emails |
 | `createResponse` | Réponse API standardisée |
 
 ## Mailer
@@ -137,9 +155,21 @@ Cette page recense les fonctions exportées. Chaque fonction publique du code po
 
 Voir [API](./07-api.md). Chaque handler exporté (`GET`, `POST`, `PUT`, `DELETE`) est commenté dans son `route.ts`.
 
+## Sauvegarde
+
+| Fonction | Rôle |
+|---|---|
+| `dumpRawDatabase` | Dump Mongo brut de toutes les collections |
+| `listStorageBackupFiles` | Avatars et logo hors `public` |
+| `buildBackupArchive` | Archive ZIP base + fichiers |
+| `buildReadableExport` | Export JSON lisible |
+| `createZip` | Archive ZIP sans dépendance externe |
+
 ## Tests et seed
 
 | Fonction | Fichier | Rôle |
 |---|---|---|
 | `loadEnvFile` | `scripts/seed-test.mjs` | Charge `.env.test` puis `.env.test.example` |
+| `dev-db.mjs` | `scripts/dev-db.mjs` | Démarre la Mongo locale persistante de développement |
+| `seed-dev-demo.mjs` | `scripts/seed-dev-demo.mjs` | Compte salarié, sessions 2027 et historique 2025-2026 |
 | `capitalizeFirstLetter` | `scripts/seed-test.mjs` | Même normalisation que le modèle User |

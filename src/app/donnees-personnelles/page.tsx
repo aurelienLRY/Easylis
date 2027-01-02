@@ -14,7 +14,8 @@ export default function PersonalDataRequestPage() {
     event.preventDefault();
     setStatus(null);
     setError(null);
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const response = await fetch("/api/public/gdpr-request", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -31,11 +32,11 @@ export default function PersonalDataRequestPage() {
       return;
     }
     setStatus("Votre demande a été enregistrée. Nous vous répondrons sous 30 jours.");
-    event.currentTarget.reset();
+    formElement.reset();
   };
 
   return (
-    <section className="w-full max-w-xl mx-auto px-4 py-8 text-white">
+    <section className="w-full max-w-xl mx-auto px-4 py-8 text-gray-900 dark:text-white">
       <h1 className="text-3xl font-semibold mb-4">Vos données personnelles</h1>
       <p className="text-sm mb-6">
         Utilisez ce formulaire pour demander l&apos;accès, la rectification,
@@ -50,12 +51,12 @@ export default function PersonalDataRequestPage() {
           type="email"
           required
           placeholder="Votre email"
-          className="rounded-md px-3 py-2 text-gray-800"
+          className="rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-800 dark:border-slate-600"
         />
         <select
           name="requestType"
           required
-          className="rounded-md px-3 py-2 text-gray-800"
+          className="rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-800 dark:border-slate-600"
           defaultValue="access"
         >
           <option value="access">Accès</option>
@@ -67,18 +68,18 @@ export default function PersonalDataRequestPage() {
         <textarea
           name="message"
           placeholder="Précisions utiles"
-          className="rounded-md px-3 py-2 text-gray-800 min-h-28"
+          className="rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-800 min-h-28 dark:border-slate-600"
         />
         <input name="website" className="hidden" tabIndex={-1} autoComplete="off" />
         <button
           type="submit"
-          className="bg-orange-500 hover:bg-orange-600 rounded-md px-4 py-2"
+          className="bg-orange-500 hover:bg-orange-600 text-white rounded-md px-4 py-2"
         >
           Envoyer la demande
         </button>
       </form>
-      {status && <p className="mt-4 text-green-400">{status}</p>}
-      {error && <p className="mt-4 text-red-400">{error}</p>}
+      {status && <p className="mt-4 text-green-700 dark:text-green-400">{status}</p>}
+      {error && <p className="mt-4 text-red-600 dark:text-red-400">{error}</p>}
     </section>
   );
 }

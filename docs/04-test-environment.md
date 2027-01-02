@@ -2,6 +2,8 @@
 
 L'objectif est de tester Easylis **sans toucher** à la base de production ni au cluster Atlas.
 
+Le développement quotidien utilise aussi une base locale : `npm run dev:db`. Les tests automatisés restent isolés via `mongodb-memory-server`.
+
 ## Deux modes
 
 ### 1. Tests automatisés (recommandé, sans Docker)
@@ -41,8 +43,11 @@ Après `npm run test:seed` :
 | Email | `zoe@example.com` |
 | Mot de passe | `Test1234!` |
 | Username | `testeur` |
+| Rôle | `GERANT` |
 
 Ces identifiants sont **uniquement** destinés à l'environnement de test.
+
+En développement local, `npm run dev:seed` ajoute aussi un salarié `salarie@example.com` / `Test1234!`, deux activités, quatre sessions en cours, cinq sessions passées, plus un historique 2026 et 2025 pour comparer les statistiques. Voir [Base de données locale](./15-local-database.md) et [Statistiques du dashboard](./16-dashboard-stats.md).
 
 ## Ce que les tests couvrent aujourd'hui
 
@@ -53,7 +58,11 @@ Ces identifiants sont **uniquement** destinés à l'environnement de test.
 - Modèle User réel et déchiffrement du profil
 - Chiffrement des données personnelles CustomerSession
 - Utilitaires sessions, clients, recherche
+- Comparaison des statistiques N-1 / N-2 (année, mois, lieux)
 - Jetons de partage photos
+- Première installation, paramètres et rôles
+- Stockage des avatars et du logo hors `public`
+- API `/api/install`, `/api/settings`, `/api/staff`, `/api/media`
 
 ## Ce qui reste manuel
 
@@ -61,6 +70,7 @@ Ces identifiants sont **uniquement** destinés à l'environnement de test.
 - Envoi SMTP réel
 - Upload photos vers l'API de stockage
 - Parcours dashboard complet dans le navigateur
+- Installation réelle contre Atlas, si le DNS Mongo n'est pas joignable en local
 
 ## Commandes
 

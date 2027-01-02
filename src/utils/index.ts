@@ -37,6 +37,21 @@ export {
   getSessionByStatus,
 } from "@/utils/session.utils";
 
+export {
+  STATS_METRIC_COLORS,
+  YEAR_COMPARE_STYLES,
+  buildMonthlyComparisonSeries,
+  buildSpotYearComparison,
+  buildYearlyComparisonSeries,
+  calculateChartSessionMetrics,
+  isStatsSession,
+  shiftDateByYears,
+  sumStatsChartPoints,
+  type SpotComparePoint,
+  type StatsChartPoint,
+  type YearCompareFlags,
+} from "@/utils/statsCompare.utils";
+
 export { capitalizeFirstLetter } from "@/utils/typo.utils";
 
 export { checkAvatarExists, uploadAvatarAction } from "@/utils/avatar.utils";

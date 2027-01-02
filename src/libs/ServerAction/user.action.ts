@@ -67,10 +67,33 @@ export const UPDATE_USER = async (
     const YupValidation = await validateUser(user);
     const cleanUser = await xssUser(YupValidation as IUser);
 
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return {
+        success: false,
+        data: null,
+        error: "Non autorisé",
+        feedback: null,
+      };
+    }
+    if (session.user.id !== id && session.user.roleCode !== "GERANT") {
+      return {
+        success: false,
+        data: null,
+        error: "Non autorisé",
+        feedback: null,
+      };
+    }
+
+    const payload = { ...(cleanUser as IUser) };
+    delete payload.password;
+    delete payload.role;
+    delete payload.roleCode;
+
     await connectDBOnce();
     const updatedUser: IUser | null = await User.findByIdAndUpdate(
       id,
-      cleanUser,
+      payload,
       {
         returnDocument: "after",
       }

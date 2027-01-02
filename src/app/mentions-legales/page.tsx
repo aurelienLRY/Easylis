@@ -8,8 +8,8 @@ export const metadata = {
 /**
  * Mentions légales publiques.
  */
-export default function LegalNoticePage() {
-  const controller = getDataController();
+export default async function LegalNoticePage() {
+  const controller = await getDataController();
   return (
     <LegalPage title="Mentions légales">
       <p>Éditeur : {controller.name}</p>

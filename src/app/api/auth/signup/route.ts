@@ -20,7 +20,13 @@ export async function POST(req: Request) {
   const { email, password, username } = await req.json();
   await connectDBOnce();
   const hashedPassword = await bcrypt.hash(password, 10);
-  const user = new User({ email, password: hashedPassword, username });
+  const userCount = await User.countDocuments();
+  const user = new User({
+    email,
+    password: hashedPassword,
+    username,
+    roleCode: userCount === 0 ? "GERANT" : "SALARIE",
+  });
   await user.save();
   return NextResponse.json({ message: "User created" }, { status: 201 });
 }

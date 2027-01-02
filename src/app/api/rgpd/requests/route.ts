@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDBOnce, GdprRequest } from "@/libs/database";
-import { getStaffSession } from "@/libs/rgpd/auth";
+import { getManagerUser } from "@/libs/rgpd/auth";
 import { GDPR_REQUEST_STATUSES, type GdprRequestStatus } from "@/libs/rgpd/constants";
 import { writeGdprAudit } from "@/libs/rgpd/audit";
 
@@ -8,8 +8,8 @@ import { writeGdprAudit } from "@/libs/rgpd/audit";
  * Liste les demandes RGPD pour le suivi back-office.
  */
 export async function GET() {
-  const session = await getStaffSession();
-  if (!session?.user?.id) {
+  const manager = await getManagerUser();
+  if (!manager) {
     return NextResponse.json({ success: false, error: "Non autorisé" }, { status: 401 });
   }
 
@@ -22,8 +22,8 @@ export async function GET() {
  * Met à jour le statut d'une demande RGPD.
  */
 export async function PATCH(request: NextRequest) {
-  const session = await getStaffSession();
-  if (!session?.user?.id) {
+  const manager = await getManagerUser();
+  if (!manager) {
     return NextResponse.json({ success: false, error: "Non autorisé" }, { status: 401 });
   }
 
@@ -43,14 +43,14 @@ export async function PATCH(request: NextRequest) {
       status,
       resolutionNote,
       processedAt: status === "completed" || status === "refused" ? new Date() : null,
-      processedBy: session.user.id,
+      processedBy: String(manager._id),
     },
     { returnDocument: "after" }
   );
 
   await writeGdprAudit({
     action: "request.updated",
-    actorId: session.user.id,
+    actorId: String(manager._id),
     details: `${id}:${status}`,
   });
 

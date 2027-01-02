@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
+import { isManagerPath } from "@/libs/roles/constants";
+import { getAuthSecret, usesSecureAuthCookies } from "@/libs/auth/secret";
 
 /**
  * Proxy Next.js (ex-middleware).
@@ -162,10 +164,17 @@ async function requireDashboardAuth(
 ): Promise<NextResponse | null> {
   const token = await getToken({
     req: request,
-    secret: process.env.NEXTAUTH_SECRET,
+    secret: getAuthSecret(),
+    secureCookie: usesSecureAuthCookies(),
   });
 
   if (token) {
+    if (
+      isManagerPath(request.nextUrl.pathname) &&
+      token.roleCode !== "GERANT"
+    ) {
+      return NextResponse.redirect(new URL("/dashboard", request.url));
+    }
     return null;
   }
 

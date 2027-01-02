@@ -13,6 +13,7 @@ import { IBooking, IReservationSession } from "./type";
 import { emailScenarios, generateEmail } from "@/services/Mailer/clientSide";
 import { GET_SERVER_SESSION_WITH_DETAILS } from "@/libs/ServerAction";
 import { nodeMailerSenderAPI } from "@/services/Mailer/serverSide";
+import { applyEmailBrandingFromSettings } from "@/libs/settings/applyEmailBranding";
 
 
 /**
@@ -93,6 +94,7 @@ export async function POST(req: NextRequest) {
 
    // Envoi de l'email de confirmation avec gestion d'erreur
    try {
+     await applyEmailBrandingFromSettings();
      const PreEmail = generateEmail(emailScenarios.BOOKING_REQUEST, {
        customer: preCustomer,
        session: sessionWithDetails, 
@@ -230,6 +232,7 @@ export async function POST(req: NextRequest) {
 
     // Envoi de l'email de confirmation avec gestion d'erreur
     try {
+      await applyEmailBrandingFromSettings();
       const PreEmail = generateEmail(emailScenarios.BOOKING_REQUEST, {
         customer: preCustomer,
         session: sessionWithDetails, 

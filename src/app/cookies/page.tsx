@@ -11,7 +11,7 @@ export default function CookiesPage() {
   return (
     <LegalPage title="Cookies et traceurs">
       <p>
-        Easylis utilise uniquement des cookies strictement nécessaires au
+        L&apos;application utilise uniquement des cookies strictement nécessaires au
         fonctionnement : session d&apos;authentification NextAuth.
       </p>
       <p>

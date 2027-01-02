@@ -10,6 +10,8 @@ import { EmailLog } from "@/libs/database/models/EmailLog.model";
 import { SessionPhoto } from "@/libs/database/models/SessionPhoto.model";
 import { GdprRequest } from "@/libs/database/models/GdprRequest.model";
 import { GdprAuditLog } from "@/libs/database/models/GdprAuditLog.model";
+import { Role } from "@/libs/database/models/Role.model";
+import { AppSettings } from "@/libs/database/models/AppSettings.model";
 
 export {
   connectDB,
@@ -26,4 +28,6 @@ export {
   SessionPhoto,
   GdprRequest,
   GdprAuditLog,
+  Role,
+  AppSettings,
 };

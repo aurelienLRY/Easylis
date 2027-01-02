@@ -1,9 +1,14 @@
 import mongoose from "mongoose";
 
-const { MONGODB_URI } = process.env;
-
-if (!MONGODB_URI) {
-  throw new Error("MONGODB_URI must be defined");
+/**
+ * Lit l'URI Mongo au moment de la connexion, pour les tests et le runtime.
+ */
+function getMongoUri(): string {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    throw new Error("MONGODB_URI must be defined");
+  }
+  return uri;
 }
 
 // Variable pour suivre l'état de la connexion
@@ -35,7 +40,7 @@ export const connectDB = async () => {
           socketTimeoutMS: 45000,
         };
 
-        const { connection } = await mongoose.connect(MONGODB_URI, options);
+        const { connection } = await mongoose.connect(getMongoUri(), options);
         
         // Écouter les événements de connexion
         connection.on('connected', () => {

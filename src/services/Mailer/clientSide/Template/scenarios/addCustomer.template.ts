@@ -3,6 +3,7 @@ import {
   ITemplateData,
 } from "../types";
 import { formatDate } from "../utils";
+import { getEmailBranding } from "@/libs/settings/emailBranding";
 
 /**
  * Template email : ajout d'un client à une session.
@@ -22,7 +23,7 @@ export const addCustomerTemplate = (
     title: `Confirmation de votre réservation pour l’activité ${session.activity.name}`,
     content: `
       <p>Bonjour ${customer.first_names},</p>
-      <p> Occitanie Evasion vous remercie pour votre réservation ! </p>
+      <p> ${getEmailBranding().companyName} vous remercie pour votre réservation ! </p>
       <p> Je suis ravis de vous accueillir pour une
 expérience en "${session.activity.name}". </p>
       <p style="font-weight: bold;">Voici les détails de votre réservation:</p>

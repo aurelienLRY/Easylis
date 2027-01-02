@@ -1,8 +1,10 @@
 import { connectDBOnce } from "@/libs/database/setting.mongoose";
 import { User } from "@/libs/database/models/User.model";
+import { ensureUserRoles } from "@/libs/settings/appSettings";
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
+import { getAuthSecret } from "@/libs/auth/secret";
 
 /**
  * Configuration NextAuth : connexion email / mot de passe et session JWT.
@@ -20,6 +22,7 @@ export const authOptions: NextAuthOptions = {
       async authorize(credentials) {
         try {
           await connectDBOnce();
+          await ensureUserRoles();
           const userFound = await User.findOne({
             email: credentials?.email,
           });
@@ -33,7 +36,12 @@ export const authOptions: NextAuthOptions = {
           );
 
           if (!passwordMatch) throw new Error("Mot de passe incorrect");
-          return userFound;
+          return {
+            id: String(userFound._id),
+            _id: String(userFound._id),
+            email: userFound.email,
+            roleCode: userFound.roleCode || "SALARIE",
+          };
         } catch (error) {
           console.error("Error authorizing user:", error);
           throw new Error("Erreur lors de l'authentification");
@@ -54,6 +62,7 @@ export const authOptions: NextAuthOptions = {
         token.id = user._id as string;
         token._id = user.id as string;
         token.email = user.email as string;
+        token.roleCode = (user as { roleCode?: string }).roleCode || "SALARIE";
       }
 
       if (trigger === "update" && session) {
@@ -71,10 +80,11 @@ export const authOptions: NextAuthOptions = {
           id: token.id as string,
           _id: token.id as string,
           email: token.email as string,
+          roleCode: (token.roleCode as "GERANT" | "SALARIE") || "SALARIE",
         };
       }
       return session;
     },
   },
-  secret: process.env.NEXTAUTH_SECRET,
+  secret: getAuthSecret(),
 };

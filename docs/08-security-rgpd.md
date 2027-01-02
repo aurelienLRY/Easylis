@@ -4,13 +4,7 @@ Ce document décrit les mesures techniques en place. Il ne remplace pas un avis 
 
 ## Responsable de traitement
 
-Identité configurable :
-
-- `RGPD_CONTROLLER_NAME`
-- `RGPD_CONTROLLER_EMAIL`
-- `RGPD_CONTROLLER_ADDRESS`
-- `RGPD_CONTROLLER_SIRET`
-- `RGPD_DPO_EMAIL`
+Identité saisie à `/install` puis dans `/dashboard/setting`. Les variables `RGPD_CONTROLLER_*` ne servent que de repli.
 
 Pages publiques : `/confidentialite`, `/mentions-legales`, `/cookies`, `/donnees-personnelles`.
 
@@ -33,6 +27,9 @@ Pages publiques : `/confidentialite`, `/mentions-legales`, `/cookies`, `/donnees
 - Envoi d'email `/api/services/email/send` réservé au personnel connecté
 - Journal d'audit des actions RGPD
 - Bandeau cookies limité aux cookies nécessaires
+- Pages et API RGPD réservées au gérant
+- Sauvegarde et export des données réservés au gérant, fichiers à conserver hors ligne
+- Avatars stockés hors `public`, restitution `/api/media/avatars/*` avec session
 
 ## Droits des personnes
 

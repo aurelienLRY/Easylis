@@ -17,10 +17,14 @@ import { useProfile } from "@/store";
 /* utils*/
 import { cn } from "@/utils";
 /* icons*/
-import { MdAdminPanelSettings } from "react-icons/md";
+import { MdAdminPanelSettings, MdAppSettingsAlt, MdGroups } from "react-icons/md";
 import { SiAuthelia } from "react-icons/si";
 import { FaCalendarCheck } from "react-icons/fa";
 import { FaCalendarXmark } from "react-icons/fa6";
+import { HiOutlineShieldCheck } from "react-icons/hi";
+import { resolveAvatarSrc } from "@/utils/avatarUrl";
+import { useSession } from "next-auth/react";
+import { isManagerRole } from "@/libs/roles/constants";
 
 export const HeaderBtn = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -30,6 +34,8 @@ export const HeaderBtn = () => {
   const menuRef = useRef<HTMLDivElement>(null);
   const { status } = useAuth();
   const { profile } = useProfile();
+  const { data: session } = useSession();
+  const isManager = isManagerRole(session?.user?.roleCode);
 
   useEffect(() => {
     document.addEventListener("mousedown", handleClickOutside);
@@ -63,9 +69,7 @@ export const HeaderBtn = () => {
 
   useEffect(() => {
     if (!profile?.avatar) return;
-    const path = profile.avatar.startsWith("/")
-      ? profile.avatar
-      : `/${profile.avatar}`;
+    const path = resolveAvatarSrc(profile.avatar);
     checkAvatarExists(path)
       .then((url) => setAvatarUrl(url))
       .catch(() => setAvatarUrl("/img/default-avatar.webp"));
@@ -74,31 +78,38 @@ export const HeaderBtn = () => {
   return (
     <Suspense fallback={<SkeletonAvatar />}>
       <div className="relative" ref={menuRef}>
-        <Tooltip title="Menu utilisateur">
-          <div
+        <Tooltip title="Menu">
+          <button
+            type="button"
+            aria-expanded={isOpen}
+            aria-haspopup="menu"
+            aria-label="Menu"
             onClick={() => setIsOpen(!isOpen)}
-            className="cursor-pointer rounded-full border-4  border-transparent hover:border-opacity-40 hover:border-sky-500 transition-all duration-300"
+            className="flex items-center gap-2 rounded-full border-4 border-transparent hover:border-opacity-40 hover:border-sky-500 transition-all duration-300 px-1"
           >
             <Suspense fallback={<SkeletonAvatar />}>
               <Image
                 src={avatarUrl}
-                alt="User Avatar"
+                alt=""
                 width={40}
                 height={40}
+                unoptimized
                 className=" rounded-full "
               />
             </Suspense>
-          </div>
+            <span className="text-sm font-medium">Menu</span>
+          </button>
         </Tooltip>
         {isOpen && (
-          <ItemCard className="absolute right-0 mt-2 min-w-48 w-[80vw]  max-w-[400px] flex flex-col gap-4">
+          <ItemCard className="absolute right-0 mt-2 min-w-48 w-[80vw]  max-w-[400px] flex flex-col gap-4 z-50">
             <ItemCardHeader className="flex flex-col justify-center items-center relative">
               <h3 className=" font-bold min-h-[50px]">{profile?.username}</h3>
               <Image
                 src={avatarUrl}
-                alt="User Avatar"
+                alt=""
                 width={70}
                 height={70}
+                unoptimized
                 className=" rounded-full absolute bottom-[-30px]  "
               />
             </ItemCardHeader>
@@ -136,25 +147,45 @@ export const HeaderBtn = () => {
                 )}
               </div>
             </div>
-            <div className="flex flex-col gap-1 mb-4 ">
+            <hr className="border-0 border-t-2 border-orange-500 mx-1" />
+            <nav className="flex flex-col gap-1 mb-3" aria-label="Menu">
               <Link
                 href="/dashboard/account"
-                className=" px-4  text-gray-400 flex items-center gap-2 hover:text-gray-200 transition-all duration-300 font-light"
+                className="px-3 py-2 rounded-md text-gray-100 flex items-center gap-2 font-light transition-colors duration-200 hover:bg-sky-950 hover:text-orange-300"
                 onClick={() => setIsOpen(false)}
               >
                 <MdAdminPanelSettings className="text-xl" />
                 Gérer mon compte
               </Link>
-              {/* TODO: add setting page */}
-              {/* <Link
-              href="/dashboard/setting"
-              className=" px-4  text-gray-400 flex items-center gap-2 hover:text-gray-200 transition-all duration-300 font-light"
-              onClick={() => setIsOpen(false)}
-            >
-              <MdAppSettingsAlt className="text-xl" />
-              Gérer mes préférences
-            </Link> */}
-            </div>
+              {isManager && (
+                <>
+                  <Link
+                    href="/dashboard/setting"
+                    className="px-3 py-2 rounded-md text-gray-100 flex items-center gap-2 font-light transition-colors duration-200 hover:bg-sky-950 hover:text-orange-300"
+                    onClick={() => setIsOpen(false)}
+                  >
+                    <MdAppSettingsAlt className="text-xl" />
+                    Paramètres de l&apos;application
+                  </Link>
+                  <Link
+                    href="/dashboard/staff"
+                    className="px-3 py-2 rounded-md text-gray-100 flex items-center gap-2 font-light transition-colors duration-200 hover:bg-sky-950 hover:text-orange-300"
+                    onClick={() => setIsOpen(false)}
+                  >
+                    <MdGroups className="text-xl" />
+                    Gérer mes équipes
+                  </Link>
+                  <Link
+                    href="/dashboard/rgpd"
+                    className="px-3 py-2 rounded-md text-gray-100 flex items-center gap-2 font-light transition-colors duration-200 hover:bg-sky-950 hover:text-orange-300"
+                    onClick={() => setIsOpen(false)}
+                  >
+                    <HiOutlineShieldCheck className="text-xl" />
+                    Suivi de mes données
+                  </Link>
+                </>
+              )}
+            </nav>
           </ItemCard>
         )}
       </div>

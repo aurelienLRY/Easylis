@@ -29,6 +29,7 @@ const schema = yup.object().shape({
  * Formulaire de connexion email / mot de passe.
  */
 export const LoginForm = () => {
+  const router = useRouter();
   const {
     register,
     handleSubmit,
@@ -38,16 +39,19 @@ export const LoginForm = () => {
   });
 
   const onSubmit = async (data: LoginFormData) => {
-    const result = (await signIn("credentials", {
+    const result = await signIn("credentials", {
       email: data.email,
       password: data.password,
       redirect: false,
       callbackUrl: "/dashboard",
-    })) as { error: string; ok: boolean };
+    });
 
-    if (result.error) {
+    if (result?.error) {
       toast.error(result.error);
+      return;
     }
+
+    router.replace("/dashboard");
   };
 
   return (
