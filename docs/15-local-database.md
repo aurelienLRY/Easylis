@@ -42,7 +42,7 @@ Pour un jeu de démonstration local (compte salarié, 2 activités, 4 sessions e
 npm run dev:seed
 ```
 
-Le script refuse toute URI qui n'est pas `localhost` ou `127.0.0.1`.
+Le script refuse toute URI qui n'est pas `localhost` ou `127.0.0.1`. Les avatars et le logo restent dans `storage/`, avec une copie dans la collection `mediafiles` de la base locale.
 
 ## Compte salarié de démonstration
 

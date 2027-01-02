@@ -1,6 +1,7 @@
 import { readdir, readFile, stat } from "fs/promises";
 import path from "path";
 import { getStorageRoot, normalizeMediaRelativePath } from "@/libs/storage/paths";
+import { listPersistedMediaFiles } from "@/libs/storage/persist";
 
 export type StorageBackupFile = {
   relativePath: string;
@@ -28,33 +29,42 @@ async function walk(directory: string, files: string[]): Promise<void> {
 }
 
 /**
- * Liste les fichiers locaux d'avatars et de logo, hors `public`.
+ * Liste les avatars et le logo, depuis le disque puis depuis la copie en base.
  */
 export async function listStorageBackupFiles(): Promise<StorageBackupFile[]> {
   const root = getStorageRoot();
+  const absoluteFiles: string[] = [];
   try {
     const info = await stat(root);
-    if (!info.isDirectory()) {
-      return [];
+    if (info.isDirectory()) {
+      await walk(root, absoluteFiles);
     }
   } catch {
-    return [];
+    /* le dossier local peut manquer après un redéploiement */
   }
 
-  const absoluteFiles: string[] = [];
-  await walk(root, absoluteFiles);
-
-  const files: StorageBackupFile[] = [];
+  const files = new Map<string, StorageBackupFile>();
   for (const absolute of absoluteFiles) {
     const relativePath = path.relative(root, absolute).replaceAll("\\", "/");
     if (!normalizeMediaRelativePath(relativePath)) {
       continue;
     }
-    files.push({
+    files.set(relativePath, {
       relativePath,
       data: await readFile(absolute),
     });
   }
 
-  return files;
+  try {
+    const persisted = await listPersistedMediaFiles();
+    for (const item of persisted) {
+      if (!files.has(item.relativePath) && normalizeMediaRelativePath(item.relativePath)) {
+        files.set(item.relativePath, item);
+      }
+    }
+  } catch {
+    /* la sauvegarde disque reste possible si la base est indisponible */
+  }
+
+  return Array.from(files.values());
 }

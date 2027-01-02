@@ -11,7 +11,8 @@ import { GET, POST, DELETE } from "@/app/api/notifications/route";
 import { getStaffUser } from "@/libs/rgpd/auth";
 import { User } from "@/libs/database/models/User.model";
 import { PushSubscription } from "@/libs/database/models/PushSubscription.model";
-import { sendStaffPush } from "@/libs/notifications/push";
+import { PushConfig } from "@/libs/database/models/PushConfig.model";
+import { resolveVapidConfig, sendStaffPush } from "@/libs/notifications/push";
 
 describe("API des notifications", () => {
   let mongo: MongoMemoryServer;
@@ -32,6 +33,7 @@ describe("API des notifications", () => {
   beforeEach(async () => {
     vi.mocked(getStaffUser).mockResolvedValue(null);
     await PushSubscription.deleteMany({});
+    await PushConfig.deleteMany({});
     await User.deleteMany({});
   });
 
@@ -110,7 +112,7 @@ describe("API des notifications", () => {
     expect(await PushSubscription.countDocuments()).toBe(0);
   });
 
-  it("n'envoie pas de push si les clés VAPID sont absentes", async () => {
+  it("prépare les clés VAPID en base si l'environnement ne les fournit pas", async () => {
     const previousPublic = process.env.VAPID_PUBLIC_KEY;
     const previousPrivate = process.env.VAPID_PRIVATE_KEY;
     const previousSubject = process.env.VAPID_SUBJECT;
@@ -118,7 +120,20 @@ describe("API des notifications", () => {
     delete process.env.VAPID_PRIVATE_KEY;
     delete process.env.VAPID_SUBJECT;
 
-    await createStaff("GERANT");
+    const user = await createStaff("GERANT");
+    vi.mocked(getStaffUser).mockResolvedValue(user);
+
+    const first = await resolveVapidConfig();
+    const second = await resolveVapidConfig();
+    expect(first?.publicKey).toBeTruthy();
+    expect(second?.publicKey).toBe(first?.publicKey);
+    expect(await PushConfig.countDocuments()).toBe(1);
+
+    const status = await GET();
+    const payload = await status.json();
+    expect(payload.data.configured).toBe(true);
+    expect(payload.data.publicKey).toBe(first?.publicKey);
+
     const sent = await sendStaffPush({
       title: "Réservation en attente",
       body: "Une demande du site web attend une validation.",

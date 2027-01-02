@@ -1,11 +1,13 @@
-import { sendNotification, setVapidDetails } from "web-push";
+import { generateVAPIDKeys, sendNotification, setVapidDetails } from "web-push";
 import { connectDBOnce } from "@/libs/database/setting.mongoose";
 import { User } from "@/libs/database/models/User.model";
 import { PushSubscription } from "@/libs/database/models/PushSubscription.model";
+import { PushConfig } from "@/libs/database/models/PushConfig.model";
 import {
   buildPendingBookingNotification,
   canReceiveStaffNotifications,
 } from "@/utils/notification.utils";
+import { decryptValue, encryptValue } from "@/utils/cryptoSafe";
 import type { StaffPushPayload } from "@/types/notification.type";
 
 type BrowserSubscription = {
@@ -13,8 +15,16 @@ type BrowserSubscription = {
   keys: { p256dh: string; auth: string };
 };
 
+type VapidConfig = {
+  publicKey: string;
+  privateKey: string;
+  subject: string;
+};
+
+const DEFAULT_VAPID_SUBJECT = "mailto:notifications@easylis.local";
+
 /**
- * Indique si les clés VAPID sont présentes.
+ * Indique si les clés VAPID sont déjà présentes dans l'environnement.
  */
 export function isPushConfigured(): boolean {
   return Boolean(
@@ -25,19 +35,91 @@ export function isPushConfigured(): boolean {
 }
 
 /**
- * Retourne la clé publique VAPID, ou null si le push n'est pas configuré.
+ * Retourne la clé publique VAPID de l'environnement, ou null.
  */
 export function getVapidPublicKey(): string | null {
   return process.env.VAPID_PUBLIC_KEY || process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || null;
 }
 
-function configureWebPush(): boolean {
-  if (!isPushConfigured()) return false;
-  setVapidDetails(
-    process.env.VAPID_SUBJECT as string,
-    process.env.VAPID_PUBLIC_KEY as string,
-    process.env.VAPID_PRIVATE_KEY as string
-  );
+function envVapidConfig(): VapidConfig | null {
+  if (!isPushConfigured()) {
+    return null;
+  }
+  return {
+    publicKey: process.env.VAPID_PUBLIC_KEY as string,
+    privateKey: process.env.VAPID_PRIVATE_KEY as string,
+    subject: process.env.VAPID_SUBJECT as string,
+  };
+}
+
+/**
+ * Lit ou crée les clés VAPID.
+ * L'environnement reste prioritaire. Sinon les clés sont conservées en base,
+ * pour qu'un hébergement sans ces variables affiche quand même la cloche.
+ */
+export async function resolveVapidConfig(): Promise<VapidConfig | null> {
+  const fromEnv = envVapidConfig();
+  if (fromEnv) {
+    return fromEnv;
+  }
+
+  try {
+    await connectDBOnce();
+    const existing = await PushConfig.findOne({ key: "vapid" });
+    if (existing?.publicKey && existing.privateKey) {
+      const privateKey = await decryptValue(existing.privateKey);
+      if (!privateKey) {
+        return null;
+      }
+      return {
+        publicKey: existing.publicKey,
+        privateKey,
+        subject: existing.subject || DEFAULT_VAPID_SUBJECT,
+      };
+    }
+
+    const generated = generateVAPIDKeys();
+    const encryptedPrivate = await encryptValue(generated.privateKey);
+    if (!encryptedPrivate) {
+      return null;
+    }
+
+    await PushConfig.updateOne(
+      { key: "vapid" },
+      {
+        $setOnInsert: {
+          key: "vapid",
+          publicKey: generated.publicKey,
+          privateKey: encryptedPrivate,
+          subject: process.env.VAPID_SUBJECT || DEFAULT_VAPID_SUBJECT,
+        },
+      },
+      { upsert: true }
+    );
+
+    const stored = await PushConfig.findOne({ key: "vapid" });
+    if (!stored?.publicKey || !stored.privateKey) {
+      return null;
+    }
+    const privateKey = await decryptValue(stored.privateKey);
+    if (!privateKey) {
+      return null;
+    }
+    return {
+      publicKey: stored.publicKey,
+      privateKey,
+      subject: stored.subject || DEFAULT_VAPID_SUBJECT,
+    };
+  } catch (error) {
+    console.error("Clés VAPID indisponibles:", error);
+    return null;
+  }
+}
+
+async function configureWebPush(): Promise<boolean> {
+  const vapid = await resolveVapidConfig();
+  if (!vapid) return false;
+  setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey);
   return true;
 }
 
@@ -124,7 +206,7 @@ async function sendToSubscription(
  * Envoie une notification à tous les navigateurs des comptes d'exploitation.
  */
 export async function sendStaffPush(payload: StaffPushPayload): Promise<number> {
-  if (!configureWebPush()) {
+  if (!(await configureWebPush())) {
     return 0;
   }
 

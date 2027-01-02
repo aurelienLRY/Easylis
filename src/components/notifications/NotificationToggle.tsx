@@ -24,7 +24,7 @@ export function NotificationToggle() {
     try {
       const response = await fetch("/api/notifications");
       const payload = await response.json();
-      if (!payload?.success || !payload.data?.eligible || !payload.data?.configured) {
+      if (!payload?.success || !payload.data?.eligible) {
         setVisible(false);
         return;
       }

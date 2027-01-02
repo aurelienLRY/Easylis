@@ -46,4 +46,14 @@ export default withPWA({
   disable: process.env.NODE_ENV === "development",
   // En production, le SW PWA importe worker/index.js pour les notifications.
   customWorkerSrc: "worker",
+  // Les logos et avatars finissent en .webp : ne pas les traiter comme des images statiques.
+  extendDefaultRuntimeCaching: true,
+  workboxOptions: {
+    runtimeCaching: [
+      {
+        urlPattern: ({ url }) => url.pathname.startsWith("/api/media/"),
+        handler: "NetworkOnly",
+      },
+    ],
+  },
 })(nextConfig);

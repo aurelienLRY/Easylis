@@ -117,7 +117,12 @@ export default function SettingPage() {
           details="Choisissez une image PNG, JPEG, WebP ou GIF. Elle remplace le logo actuel dès l'enregistrement."
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={logoUrl} alt="Logo" className="h-16 w-16 object-contain bg-slate-900 rounded" />
+        <img
+          src={logoUrl}
+          alt="Logo"
+          className="h-16 w-16 object-contain bg-slate-900 rounded"
+          onError={() => setLogoUrl("/img/Easylis.png")}
+        />
         <input type="file" name="logo" accept="image/png,image/jpeg,image/webp,image/gif" required />
         <button className="bg-sky-700 rounded px-4 py-2 w-fit">Mettre à jour le logo</button>
       </form>

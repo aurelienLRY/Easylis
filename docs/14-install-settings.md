@@ -74,7 +74,9 @@ Les avatars et le logo ne sont plus écrits dans `public/`.
 
 `STORAGE_DIR` permet de pointer vers un volume persistant. Sans cette variable, le dossier `storage/` à la racine du projet est utilisé.
 
-`/api/media/*` refuse toute traversée de répertoire (`..`) et n'accepte que les préfixes `avatars/` et `branding/`.
+Chaque fichier est aussi copié dans la collection `mediafiles`. Si le disque est vidé au redéploiement, `/api/media/*` relit la base et réécrit le fichier local. Un rechargement de page ne doit donc plus faire disparaître le logo ni les avatars.
+
+`/api/media/*` refuse toute traversée de répertoire (`..`) et n'accepte que les préfixes `avatars/` et `branding/`. Le service worker ne met pas ces URL en cache, même si elles se terminent par `.webp`.
 
 Les photos de session restent gérées par l'API de stockage externe déjà en place.
 
@@ -111,7 +113,7 @@ Fichiers :
 
 ## Production
 
-1. Monter un volume persistant et renseigner `STORAGE_DIR`
+1. Monter un volume persistant et renseigner `STORAGE_DIR` ; la copie en base reste le filet si le disque est éphémère
 2. Ouvrir l'application sur une base vide
 3. Terminer `/install`
 4. Vérifier `/mentions-legales` et l'upload d'un avatar

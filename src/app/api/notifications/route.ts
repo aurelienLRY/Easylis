@@ -3,8 +3,7 @@ import { getStaffUser } from "@/libs/rgpd/auth";
 import {
   countUserPushSubscriptions,
   deletePushSubscription,
-  getVapidPublicKey,
-  isPushConfigured,
+  resolveVapidConfig,
   savePushSubscription,
 } from "@/libs/notifications/push";
 import {
@@ -22,6 +21,7 @@ export async function GET() {
   }
 
   const eligible = canReceiveStaffNotifications(staff.roleCode);
+  const vapid = eligible ? await resolveVapidConfig() : null;
   const deviceCount = eligible
     ? await countUserPushSubscriptions(String(staff._id))
     : 0;
@@ -30,8 +30,8 @@ export async function GET() {
     success: true,
     data: {
       eligible,
-      configured: isPushConfigured() && Boolean(getVapidPublicKey()),
-      publicKey: eligible ? getVapidPublicKey() : null,
+      configured: Boolean(vapid?.publicKey),
+      publicKey: vapid?.publicKey || null,
       deviceCount,
     },
   });

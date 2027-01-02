@@ -73,6 +73,14 @@ Document unique (`key: "app"`).
 
 Journal des interventions sur une session ou une réservation. Voir [Suivi des interventions](./17-intervention-tracking.md).
 
+## MediaFile
+
+Copie durable d'un avatar ou du logo. `relativePath` reprend le chemin `avatars/...` ou `branding/...`. Le fichier binaire reste disponible si le disque local disparaît.
+
+## PushConfig
+
+Clés VAPID de l'instance. Utilisées seulement si l'environnement du serveur ne les fournit pas. La clé privée est chiffrée.
+
 ## PushSubscription
 
 Navigateur enregistré pour les notifications. `userId` désigne le compte, `endpoint` désigne l'appareil. Un compte peut avoir un ordinateur et un téléphone. Voir [Notifications de réservation](./19-notifications.md).
