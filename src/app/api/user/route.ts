@@ -49,11 +49,13 @@ export async function POST(req: Request) {
 
     await connectDBOnce();
     const hashedPassword = await bcrypt.hash(password, 10);
+    const userCount = await User.countDocuments();
     const user = new User({
       email: email,
       password: hashedPassword,
       username: username,
       lastName: lastName,
+      roleCode: userCount === 0 ? "GERANT" : "SALARIE",
     });
     await user.save();
 

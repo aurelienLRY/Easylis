@@ -1,4 +1,5 @@
 import { IEmailTemplateData } from "./types";
+import { getEmailBranding } from "@/libs/settings/emailBranding";
 
 /**
  * Génération du template de l'email
@@ -6,6 +7,7 @@ import { IEmailTemplateData } from "./types";
 export const generateEmailTemplate = (
   templateData: IEmailTemplateData
 ): string => {
+  const branding = getEmailBranding();
   return `
     <!DOCTYPE html>
     <html lang="fr">
@@ -49,8 +51,8 @@ export const generateEmailTemplate = (
 
           <div style="background-color: #075985; color: white; padding: 20px; text-align: center; font-size: 14px;">
             <div style="margin-bottom: 10px;">
-              <a href="mailto:contact@occitanie-evasion.com" style="color: white; text-decoration: none;">
-                contact@occitanie-evasion.com
+              <a href="mailto:${branding.contactEmail}" style="color: white; text-decoration: none;">
+                ${branding.contactEmail}
               </a>
               <br>
               <a href="tel:${
@@ -60,7 +62,7 @@ export const generateEmailTemplate = (
               </a>
             </div>
             <p style="margin: 0; opacity: 0.8;">
-              © ${new Date().getFullYear()} Occitanie évasion | Tous droits réservés.
+              © ${new Date().getFullYear()} ${branding.companyName} | Tous droits réservés.
             </p>
           </div>
         </div>

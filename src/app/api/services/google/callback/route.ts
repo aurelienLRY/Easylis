@@ -5,6 +5,9 @@ import { UPDATE_USER, GET_USER_BY_ID } from "@/libs/ServerAction";
 import { getServerSession } from "next-auth";
 import { IUser } from "@/types";
 
+/**
+ * Callback OAuth : échange le code contre des tokens et les enregistre sur l'utilisateur.
+ */
 export async function GET(req: NextRequest) {
   try {
     const code = req.nextUrl.searchParams.get("code");

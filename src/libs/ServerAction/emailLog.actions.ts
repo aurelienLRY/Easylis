@@ -1,4 +1,8 @@
 "use server";
+/**
+ * Server Actions des journaux d'emails.
+ * CREATE_EMAIL_LOG exige une session ; CREATE_EMAIL_LOG_SERVER sert aux envois automatiques.
+ */
 
 import { connectDBOnce } from "@/libs/database/setting.mongoose";
 import { EmailLog, IEmailLog } from "@/libs/database/models/EmailLog.model";
@@ -48,6 +52,8 @@ export const CREATE_EMAIL_LOG = async (
     });
 
     await emailLog.save();
+    const { decryptEmailLog } = await import("@/libs/database/models/EmailLog.model");
+    await decryptEmailLog(emailLog);
     return emailLog;
   } catch (error) {
     console.error("Erreur lors de la création du log d'email:", error);
@@ -93,6 +99,8 @@ export const CREATE_EMAIL_LOG_SERVER = async (
     });
 
     await emailLog.save();
+    const { decryptEmailLog } = await import("@/libs/database/models/EmailLog.model");
+    await decryptEmailLog(emailLog);
     return emailLog;
   } catch (error) {
     console.error("Erreur lors de la création du log d'email (serveur):", error);
@@ -135,63 +143,40 @@ export const GET_EMAIL_LOGS = async (
     
     if (status) query.status = status;
     if (scenario) query.scenario = scenario;
-    if (recipient) query.recipient = { $regex: recipient, $options: 'i' };
     if (startDate || endDate) {
       query.sentAt = {};
       if (startDate) query.sentAt.$gte = startDate;
       if (endDate) query.sentAt.$lte = endDate;
     }
 
-    // Calcul de la pagination
     const skip = (page - 1) * limit;
-    
-    // Récupération des logs avec informations utilisateur
-    const logs = await EmailLog.aggregate([
-      { $match: query },
-      {
-        $lookup: {
-          from: "users",
-          localField: "userId",
-          foreignField: "_id",
-          as: "user"
-        }
-      },
-      {
-        $unwind: {
-          path: "$user",
-          preserveNullAndEmptyArrays: true
-        }
-      },
-      {
-        $project: {
-          _id: 1,
-          recipient: 1,
-          subject: 1,
-          content: 1,
-          status: 1,
-          messageId: 1,
-          error: 1,
-          sentAt: 1,
-          userId: 1,
-          scenario: 1,
-          retryCount: 1,
-          customerId: 1,
-          sessionId: 1,
-          createdAt: 1,
-          updatedAt: 1,
-          "user.firstName": 1,
-          "user.lastName": 1,
-          "user.email": 1,
-          "user.username": 1
-        }
-      },
-      { $sort: { sentAt: -1 } },
-      { $skip: skip },
-      { $limit: limit }
-    ]);
+    const rawLogs = await EmailLog.find(query).sort({ sentAt: -1 });
+    const filteredLogs = recipient
+      ? rawLogs.filter((log) =>
+          String(log.recipient || "")
+            .toLowerCase()
+            .includes(recipient.toLowerCase())
+        )
+      : rawLogs;
+    const paginatedLogs = filteredLogs.slice(skip, skip + limit);
+    const logs = await Promise.all(
+      paginatedLogs.map(async (log) => {
+        const user = await User.findById(log.userId);
+        return {
+          ...log.toObject(),
+          user: user
+            ? {
+                firstName: user.firstName,
+                lastName: user.lastName,
+                email: user.email,
+                username: user.username,
+              }
+            : undefined,
+        };
+      })
+    );
 
-    // Comptage total
-    const total = await EmailLog.countDocuments(query);
+    const total = filteredLogs.length;
     const totalPages = Math.ceil(total / limit);
 
     return {

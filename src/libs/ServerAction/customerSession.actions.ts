@@ -1,4 +1,9 @@
 "use server";
+/**
+ * Server Actions des réservations clients.
+ * Création, mise à jour, annulation et suppression.
+ * Les données personnelles sont chiffrées par le modèle CustomerSession.
+ */
 /* libs */
 import * as yup from "yup";
 import xss from "xss";
@@ -91,7 +96,13 @@ export async function CREATE_CUSTOMER_SESSION(
     if (!UpdateSession) {
       throw new Error("Erreur lors de la mise à jour de la session ");
     }
-    const prepareCustomerSession = { ...xssCustomer, createdAt: new Date() };
+    const prepareCustomerSession = {
+      ...xssCustomer,
+      createdAt: new Date(),
+      privacyAcceptedAt: xssCustomer.privacyAcceptedAt || new Date(),
+      privacyPolicyVersion:
+        xssCustomer.privacyPolicyVersion || "2027-01-01",
+    };
 
     if (prepareCustomerSession.status === "Validated") {
       prepareCustomerSession.validatedAt = new Date();
@@ -378,6 +389,10 @@ export const CANCEL_CUSTOMER_SESSION = async (
   }
 };
 
+/**
+ * Supprime définitivement une réservation client.
+ * @param customerSessionId - Identifiant de la réservation
+ */
 export const DELETE_CUSTOMER_SESSION = async (
   customerSessionId: string
 ): Promise<ICallbackForCustomerSession> => {

@@ -45,6 +45,9 @@ export type MailerStore = {
 
 
 
+/**
+ * Store client d'envoi d'emails et de suivi des résultats.
+ */
 export const useMailer = create<MailerStore>((set, get) => ({
   isSubmitting: false,
   isEditorOpen: false,

@@ -1,23 +1,37 @@
 "use client";
 /* libs */
-import React, { useMemo } from "react";
-import { PieChart, Pie, Cell, ResponsiveContainer, Sector } from "recharts";
+import React, { useMemo, useState } from "react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Sector,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 /* components */
 import { ItemContainer } from "@/components";
+import { YearCompareToggles } from "@/components/graphics/YearCompareToggles";
 /* store */
 import { useSessionWithDetails } from "@/store";
+import {
+  YEAR_COMPARE_STYLES,
+  buildSpotYearComparison,
+} from "@/utils";
 
 // Constantes
 const BASE_COLOR = "#ea580c";
 const LIGHTEN_STEP = 10; // pourcentage d'éclaircissement par spot
 
-interface SpotData {
-  name: string;
-  value: number;
-  color: string;
-}
-
-// Fonction pour éclaircir une couleur hex d'un certain pourcentage
+/**
+ * Éclaircit une couleur hex d'un certain pourcentage.
+ */
 const lightenColor = (color: string, percent: number): string => {
   const num = parseInt(color.replace("#", ""), 16);
   const amt = Math.round(2.55 * percent);
@@ -35,7 +49,9 @@ const lightenColor = (color: string, percent: number): string => {
     .slice(1)}`;
 };
 
-// Fonction pour générer les couleurs
+/**
+ * Génère une palette de couleurs à partir d'une teinte de base.
+ */
 const generateColors = (baseColor: string, count: number): string[] => {
   return Array.from({ length: count }, (_, index) =>
     lightenColor(baseColor, index * LIGHTEN_STEP)
@@ -102,81 +118,125 @@ const renderPieShape = (props: Parameters<typeof renderActiveShape>[0] & { isAct
     />
   );
 
+/**
+ * Lieux les plus fréquentés : camembert de l'année en cours,
+ * barres groupées avec contours pointillés pour N-1 et N-2.
+ */
 const FavorisSpots = () => {
   const { SessionWithDetails } = useSessionWithDetails();
+  const [compareN1, setCompareN1] = useState(false);
+  const [compareN2, setCompareN2] = useState(false);
+  const year = new Date().getFullYear();
+  const comparing = compareN1 || compareN2;
 
-  // Calcul des données pour le graphique
+  const comparisonData = useMemo(
+    () => buildSpotYearComparison(SessionWithDetails),
+    [SessionWithDetails]
+  );
+
+  // Calcul des données pour le camembert de l'année en cours
   const data = useMemo(() => {
-    const spotCounts: { [key: string]: number } = {};
+    const sortedData = comparisonData
+      .filter((item) => item.current > 0)
+      .map((item) => ({
+        name: item.name,
+        value: item.current,
+        color: "",
+      }));
 
-    // Compter le nombre de sessions par spot
-    SessionWithDetails.forEach((session) => {
-      if (session.status !== "Archived") {
-        const spotName = session.spot.name;
-        spotCounts[spotName] = (spotCounts[spotName] || 0) + 1;
-      }
-    });
-
-    // Convertir en tableau et trier par nombre de sessions
-    const sortedData = Object.entries(spotCounts)
-      .map(([name, value]) => ({
-        name,
-        value,
-        color: "", // La couleur sera définie après
-      }))
-      .sort((a, b) => b.value - a.value);
-
-    // Générer les couleurs pour tous les spots
     const colors = generateColors(BASE_COLOR, sortedData.length);
 
-    // Assigner les couleurs aux données
     return sortedData.map((item, index) => ({
       ...item,
       color: colors[index],
     }));
-  }, [SessionWithDetails]);
+  }, [comparisonData]);
 
-  // Calcul du total des sessions
   const totalSessions = data.reduce((sum, item) => sum + item.value, 0);
 
   return (
     <ItemContainer title="Lieux les plus fréquentés">
+      <div className="w-full flex justify-end px-2">
+        <YearCompareToggles
+          year={year}
+          n1={compareN1}
+          n2={compareN2}
+          onN1Change={setCompareN1}
+          onN2Change={setCompareN2}
+        />
+      </div>
       <div className="w-full min-h-[330px] h-fit max-h-[600px] relative flex flex-col  items-center">
-        <ResponsiveContainer className="w-full h-full" minHeight={300} minWidth={0}>
-          <PieChart>
-            <Pie
-              shape={renderPieShape}
-              data={data}
-              cx="50%"
-              cy="50%"
-              innerRadius={105}
-              outerRadius={125}
-              dataKey="value"
-            >
-              {data.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.color} />
-              ))}
-            </Pie>
-          </PieChart>
-        </ResponsiveContainer>
-        {/* Légende en bas */}
-        <div className=" flex flex-wrap justify-center gap-4 p-4">
-          {data.map((entry, index) => (
-            <div
-              key={`legend-${index}`}
-              className="flex items-center gap-2 text-sm"
-            >
+        {comparing ? (
+          <ResponsiveContainer className="w-full h-full" minHeight={300} minWidth={0}>
+            <BarChart data={comparisonData} margin={{ top: 10, right: 10, left: 0, bottom: 10 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+              <XAxis dataKey="name" />
+              <YAxis allowDecimals={false} />
+              <Tooltip />
+              <Legend />
+              <Bar dataKey="current" name={`${year}`} fill={BASE_COLOR} />
+              {compareN1 && (
+                <Bar
+                  dataKey="n1"
+                  name={`${year - 1}`}
+                  fill={YEAR_COMPARE_STYLES.n1.colors.sessions}
+                  fillOpacity={0.2}
+                  stroke={YEAR_COMPARE_STYLES.n1.colors.sessions}
+                  strokeDasharray={YEAR_COMPARE_STYLES.n1.dash}
+                  strokeWidth={2}
+                />
+              )}
+              {compareN2 && (
+                <Bar
+                  dataKey="n2"
+                  name={`${year - 2}`}
+                  fill={YEAR_COMPARE_STYLES.n2.colors.chiffre_affaire}
+                  fillOpacity={0.2}
+                  stroke={YEAR_COMPARE_STYLES.n2.colors.chiffre_affaire}
+                  strokeDasharray={YEAR_COMPARE_STYLES.n2.dash}
+                  strokeWidth={2}
+                />
+              )}
+            </BarChart>
+          </ResponsiveContainer>
+        ) : (
+          <ResponsiveContainer className="w-full h-full" minHeight={300} minWidth={0}>
+            <PieChart>
+              <Pie
+                shape={renderPieShape}
+                data={data}
+                cx="50%"
+                cy="50%"
+                innerRadius={105}
+                outerRadius={125}
+                dataKey="value"
+              >
+                {data.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={entry.color} />
+                ))}
+              </Pie>
+            </PieChart>
+          </ResponsiveContainer>
+        )}
+        {!comparing && (
+          <div className=" flex flex-wrap justify-center gap-4 p-4">
+            {data.map((entry, index) => (
               <div
-                className="w-3 h-3 rounded-full"
-                style={{ backgroundColor: entry.color }}
-              />
-              <span className="text-gray-200">
-                {entry.name} ({Math.round((entry.value / totalSessions) * 100)}
-                %)
-              </span>
-            </div>
-          ))}
-        </div>
+                key={`legend-${index}`}
+                className="flex items-center gap-2 text-sm"
+              >
+                <div
+                  className="w-3 h-3 rounded-full"
+                  style={{ backgroundColor: entry.color }}
+                />
+                <span className="text-gray-200">
+                  {entry.name} ({Math.round((entry.value / totalSessions) * 100)}
+                  %)
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </ItemContainer>
   );

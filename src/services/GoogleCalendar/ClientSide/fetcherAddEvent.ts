@@ -1,6 +1,9 @@
 "use client";
 import { ICalendarEvent, ICallback } from "@/types";
 import { ToasterAction } from "@/components";
+/**
+ * Appelle l'API interne pour créer un événement Google lié à une session.
+ */
 export const fetcherAddEvent = async (
   refreshToken: string,
   event: ICalendarEvent,

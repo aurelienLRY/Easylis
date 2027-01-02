@@ -1,4 +1,8 @@
 "use server";
+/**
+ * Server Actions des sessions (créneaux).
+ * CRUD, lecture détaillée, validation Yup et sanitization XSS.
+ */
 /* libs */
 import * as yup from "yup";
 import xss from "xss";
@@ -288,9 +292,8 @@ export const UPDATE_SESSION = async (
 };
 
 /**
- *
- * @param sessionId
- * @returns {success: boolean, data: ISession | null, error: string | null, feedback: string | null}
+ * Supprime une session uniquement si elle est archivée.
+ * @param sessionId - Identifiant de la session
  */
 export const DELETE_SESSION = async (
   sessionId: string

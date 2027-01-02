@@ -109,6 +109,9 @@ const renderPieShape = (props: Parameters<typeof renderActiveShape>[0] & { isAct
     />
   );
 
+/**
+ * Activités les plus populaires de l'année en cours, hors sessions archivées.
+ */
 const FavorisActivities = () => {
   const { SessionWithDetails } = useSessionWithDetails();
 
@@ -119,8 +122,12 @@ const FavorisActivities = () => {
     } = {};
 
     // Compter le nombre de sessions et le revenu par activité
+    const currentYear = new Date().getFullYear();
     SessionWithDetails.forEach((session) => {
-      if (session.status !== "Archived") {
+      if (
+        session.status !== "Archived" &&
+        new Date(session.date).getFullYear() === currentYear
+      ) {
         const activityName = session.activity.name;
         if (!activityStats[activityName]) {
           activityStats[activityName] = { sessions: 0, revenue: 0 };

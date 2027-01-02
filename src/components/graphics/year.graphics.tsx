@@ -1,29 +1,30 @@
 "use client";
-import React, { useMemo, useCallback, useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
-  AreaChart,
   Area,
+  ComposedChart,
+  Legend,
+  Line,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  Legend,
 } from "recharts";
 import { ItemCardInner, ItemContainer } from "@/components";
 import { Switch } from "@nextui-org/react";
 import { useSessionWithDetails } from "@/store";
-import { getMonthValue } from "@/utils";
-
-interface MonthData {
-  name: string;
-  chiffre_affaire: number;
-  sessions: number;
-  clients: number;
-}
+import {
+  STATS_METRIC_COLORS,
+  YEAR_COMPARE_STYLES,
+  buildYearlyComparisonSeries,
+  sumStatsChartPoints,
+  type StatsChartPoint,
+} from "@/utils";
+import { YearCompareToggles } from "@/components/graphics/YearCompareToggles";
 
 interface ChartConfig {
   id: string;
-  dataKey: keyof MonthData;
+  dataKey: keyof Pick<StatsChartPoint, "chiffre_affaire" | "sessions" | "clients">;
   name: string;
   color: string;
 }
@@ -33,27 +34,56 @@ const CHART_CONFIG: ChartConfig[] = [
     id: "1",
     dataKey: "chiffre_affaire",
     name: "Chiffre d'affaires",
-    color: "#7c3aed",
+    color: STATS_METRIC_COLORS.chiffre_affaire,
   },
   {
     id: "2",
     dataKey: "sessions",
     name: "Nombre de sessions",
-    color: "#fb923c",
+    color: STATS_METRIC_COLORS.sessions,
   },
   {
     id: "3",
     dataKey: "clients",
     name: "Nombre de clients",
-    color: "#0ea5e9",
+    color: STATS_METRIC_COLORS.clients,
   },
 ];
 
-// Composant pour le graphique
-const Chart = ({ data }: { data: MonthData[] }) => (
+/**
+ * Formate une valeur de tooltip : euros pour le CA, entier sinon.
+ */
+function formatChartValue(value: unknown, name: unknown) {
+  const num = typeof value === "number" ? value : Number(value ?? 0);
+  if (String(name).startsWith("Chiffre d'affaires")) {
+    return new Intl.NumberFormat("fr-FR", {
+      style: "currency",
+      currency: "EUR",
+    }).format(num);
+  }
+  return num;
+}
+
+/**
+ * Graphique annuel : aires de l'année en cours, courbes pointillées N-1 / N-2.
+ */
+const Chart = ({
+  data,
+  year,
+  compareN1,
+  compareN2,
+}: {
+  data: StatsChartPoint[];
+  year: number;
+  compareN1: boolean;
+  compareN2: boolean;
+}) => (
   <div className="w-full h-[400px]">
-    <ResponsiveContainer className="w-full h-full min-h-[300px] md:min-h-[400px]" minWidth={0}>
-      <AreaChart
+    <ResponsiveContainer
+      className="w-full h-full min-h-[300px] md:min-h-[400px]"
+      minWidth={0}
+    >
+      <ComposedChart
         data={data}
         margin={{
           top: 10,
@@ -65,16 +95,7 @@ const Chart = ({ data }: { data: MonthData[] }) => (
         <XAxis dataKey="name" />
         <YAxis />
         <Tooltip
-          formatter={(value, name) => {
-            const num = typeof value === "number" ? value : Number(value ?? 0);
-            if (name === "Chiffre d'affaires") {
-              return new Intl.NumberFormat("fr-FR", {
-                style: "currency",
-                currency: "EUR",
-              }).format(num);
-            }
-            return num;
-          }}
+          formatter={formatChartValue}
           labelFormatter={(label) => `Période : ${label}`}
         />
         {CHART_CONFIG.map(({ id, dataKey, name, color }) => (
@@ -88,96 +109,60 @@ const Chart = ({ data }: { data: MonthData[] }) => (
             fill={color}
           />
         ))}
+        {compareN1 &&
+          CHART_CONFIG.map(({ dataKey, name }) => (
+            <Line
+              key={`${dataKey}-n1`}
+              type="monotone"
+              dataKey={`${dataKey}_n1`}
+              name={`${name} ${year - 1}`}
+              stroke={YEAR_COMPARE_STYLES.n1.colors[dataKey]}
+              strokeDasharray={YEAR_COMPARE_STYLES.n1.dash}
+              strokeWidth={2}
+              dot={false}
+            />
+          ))}
+        {compareN2 &&
+          CHART_CONFIG.map(({ dataKey, name }) => (
+            <Line
+              key={`${dataKey}-n2`}
+              type="monotone"
+              dataKey={`${dataKey}_n2`}
+              name={`${name} ${year - 2}`}
+              stroke={YEAR_COMPARE_STYLES.n2.colors[dataKey]}
+              strokeDasharray={YEAR_COMPARE_STYLES.n2.dash}
+              strokeWidth={2}
+              dot={false}
+            />
+          ))}
         <Legend />
-      </AreaChart>
+      </ComposedChart>
     </ResponsiveContainer>
   </div>
 );
 
-// Composant pour le calcul des données
+/**
+ * Panneau « Réalisées / Prévisionnelles de l'année », avec comparaison N-1 et N-2.
+ */
 const ChartWithData = () => {
   const { SessionWithDetails } = useSessionWithDetails();
   const [showForecast, setShowForecast] = useState(false);
-
-  const calculateSessionMetrics = useCallback(
-    (
-      customerSessions: (typeof SessionWithDetails)[number]["customerSessions"]
-    ) => {
-      return customerSessions.reduce(
-        (acc, customerSession) => {
-          if (customerSession.status !== "Canceled") {
-            return {
-              revenue: acc.revenue + customerSession.price_total,
-              clients: acc.clients + customerSession.people_list.length,
-            };
-          }
-          return acc;
-        },
-        { revenue: 0, clients: 0 }
-      );
-    },
-    []
-  );
+  const [compareN1, setCompareN1] = useState(false);
+  const [compareN2, setCompareN2] = useState(false);
+  const year = new Date().getFullYear();
 
   const chartData = useMemo(() => {
     try {
-      const monthlyData: { [key: string]: MonthData } = {};
-      const currentDate = new Date();
-      const startMonth = showForecast ? currentDate.getMonth() : 0;
-      const startYear = currentDate.getFullYear();
-
-      // Initialiser les 12 mois
-      for (let i = 0; i < 12; i++) {
-        const date = new Date(startYear, startMonth + i, 1);
-        const monthKey = `${date.getFullYear()}-${date.getMonth()}`;
-
-        monthlyData[monthKey] = {
-          name: `${getMonthValue(date.getMonth())} ${date.getFullYear()}`,
-          chiffre_affaire: 0,
-          sessions: 0,
-          clients: 0,
-        };
-      }
-
-      // Filtrer et calculer les données
-      SessionWithDetails.filter((session) => {
-        const sessionDate = new Date(session.date);
-        const sessionKey = `${sessionDate.getFullYear()}-${sessionDate.getMonth()}`;
-        return (
-          session.status !== "Archived" && monthlyData[sessionKey] !== undefined
-        );
-      }).forEach((session) => {
-        const sessionDate = new Date(session.date);
-        const monthKey = `${sessionDate.getFullYear()}-${sessionDate.getMonth()}`;
-
-        if (monthlyData[monthKey]) {
-          const { revenue, clients } = calculateSessionMetrics(
-            session.customerSessions
-          );
-          monthlyData[monthKey].chiffre_affaire += revenue;
-          monthlyData[monthKey].sessions += 1;
-          monthlyData[monthKey].clients += clients;
-        }
+      return buildYearlyComparisonSeries(SessionWithDetails, {
+        forecast: showForecast,
       });
-
-      return Object.values(monthlyData);
     } catch (error) {
       console.error("Erreur lors du calcul des données:", error);
       return [];
     }
-  }, [SessionWithDetails, calculateSessionMetrics, showForecast]);
+  }, [SessionWithDetails, showForecast]);
 
-  // Calcul des totaux pour l'affichage des KPIs
-  const totals = useMemo(() => {
-    return chartData.reduce(
-      (acc, month) => ({
-        chiffre_affaire: acc.chiffre_affaire + month.chiffre_affaire,
-        sessions: acc.sessions + month.sessions,
-        clients: acc.clients + month.clients,
-      }),
-      { chiffre_affaire: 0, sessions: 0, clients: 0 }
-    );
-  }, [chartData]);
+  const totals = useMemo(() => sumStatsChartPoints(chartData), [chartData]);
 
   return (
     <ItemContainer
@@ -202,29 +187,45 @@ const ChartWithData = () => {
               </ItemCardInner>
             ))}
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-200">
-              {showForecast ? "Prévisionnel" : "Réalisé"}
-            </span>
-            <Switch
-              defaultSelected={showForecast}
-              size="md"
-              color="primary"
-              onValueChange={setShowForecast}
-              aria-label="Toggle forecast view"
-            >
-              {showForecast ? "À partir de ce mois" : "Année complète"}
-            </Switch>
+          <div className="flex flex-col items-end gap-2">
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-gray-200">
+                {showForecast ? "Prévisionnel" : "Réalisé"}
+              </span>
+              <Switch
+                defaultSelected={showForecast}
+                size="md"
+                color="primary"
+                onValueChange={setShowForecast}
+                aria-label="Toggle forecast view"
+              >
+                {showForecast ? "À partir de ce mois" : "Année complète"}
+              </Switch>
+            </div>
+            <YearCompareToggles
+              year={year}
+              n1={compareN1}
+              n2={compareN2}
+              onN1Change={setCompareN1}
+              onN2Change={setCompareN2}
+            />
           </div>
         </div>
 
-        <Chart data={chartData} />
+        <Chart
+          data={chartData}
+          year={year}
+          compareN1={compareN1}
+          compareN2={compareN2}
+        />
       </div>
     </ItemContainer>
   );
 };
 
-// Composant principal
+/**
+ * Statistiques annuelles du dashboard.
+ */
 const YearlyStats = () => {
   return <ChartWithData />;
 };

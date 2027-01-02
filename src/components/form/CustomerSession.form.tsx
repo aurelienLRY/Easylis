@@ -138,6 +138,16 @@ export function CustomerSessionForm({ session, data, isOpen, onClose }: Props) {
       ),
     };
 
+    if (!data?._id && !formData.privacyAccepted) {
+      toast.error("Le client doit être informé de la politique de confidentialité");
+      return;
+    }
+
+    if (!data?._id) {
+      newCustomer.privacyAcceptedAt = new Date();
+      newCustomer.privacyPolicyVersion = "2027-01-01";
+    }
+
     if (data?._id && data?.status === "Waiting" && newCustomer) {
       if (session.status === "Pending") {
         window.alert("La session est en attente de validation, vous devez la valider avant de poursuivre");
@@ -382,6 +392,25 @@ export function CustomerSessionForm({ session, data, isOpen, onClose }: Props) {
               ))}
             </div>
           </div>
+
+          {!data?._id && (
+            <label className="flex items-start gap-2 text-sm text-white max-w-lg">
+              <input
+                type="checkbox"
+                className="mt-1"
+                {...methods.register("privacyAccepted" as never, {
+                  required: "Le consentement à l'information est obligatoire",
+                })}
+              />
+              <span>
+                Le client a été informé de la{" "}
+                <a href="/confidentialite" className="underline" target="_blank">
+                  politique de confidentialité
+                </a>
+                . Les données servent uniquement à gérer la réservation.
+              </span>
+            </label>
+          )}
 
           <div className="flex w-full items-center justify-end flex-col gap-2">
             <h3>

@@ -551,6 +551,15 @@ export async function GET(req: NextRequest) {
 
 ## 📚 Documentation
 
+La documentation de type wiki est dans [`docs/`](./docs/README.md) :
+
+- démarrage, architecture, environnement
+- environnement de test
+- workflow Git et CI/CD
+- API, sécurité / RGPD, modules
+
+Les sections ci-dessous restent un aperçu historique du README.
+
 ### Documentation par Module
 
 - **[README principal](./README.md)** — section **Photos de session** pour le stockage, les variables d’environnement et le flux complet

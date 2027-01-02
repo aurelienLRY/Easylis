@@ -3,6 +3,7 @@ import withPWA from "@ducanh2912/next-pwa";
 
 const nextConfig = {
   reactStrictMode: true,
+  agentRules: false,
   experimental: {
     proxyClientMaxBodySize: "30mb",
     webpackMemoryOptimizations: true,
