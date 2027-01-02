@@ -19,4 +19,5 @@ export interface IUser {
   phone?: string;
   role?: string | null;
   roleCode?: "GERANT" | "SALARIE";
+  completedTutorials?: string[];
 }

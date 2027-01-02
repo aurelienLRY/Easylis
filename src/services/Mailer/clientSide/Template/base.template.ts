@@ -44,7 +44,9 @@ export const generateEmailTemplate = (
             Je reste à votre disposition par mail ou par téléphone pour toute question éventuelle.<br>
             A très bientôt pour une évasion en pleine nature ! <br>
             Bien à vous,<br>
-            ${templateData.profile_from.firstName}
+            ${[templateData.profile_from.firstName, templateData.profile_from.lastName]
+              .filter(Boolean)
+              .join(" ")}
           </p>
           </div>
       
@@ -55,10 +57,8 @@ export const generateEmailTemplate = (
                 ${branding.contactEmail}
               </a>
               <br>
-              <a href="tel:${
-                templateData.profile_from.phone
-              }" style="color: white; text-decoration: none;">
-                ${templateData.profile_from.phone}
+              <a href="tel:${branding.phone}" style="color: white; text-decoration: none;">
+                ${branding.phone}
               </a>
             </div>
             <p style="margin: 0; opacity: 0.8;">

@@ -9,7 +9,7 @@ import { Tooltip } from "antd";
 import { Skeleton } from "@nextui-org/skeleton";
 
 /* components*/
-import { ItemCard, ItemCardHeader, ThemeToggle } from "@/components";
+import { ItemCard, ItemCardHeader, ThemeToggle, NotificationToggle } from "@/components";
 
 /* store*/
 import { useProfile } from "@/store";
@@ -25,6 +25,10 @@ import { HiOutlineShieldCheck } from "react-icons/hi";
 import { resolveAvatarSrc } from "@/utils/avatarUrl";
 import { useSession } from "next-auth/react";
 import { isManagerRole } from "@/libs/roles/constants";
+import {
+  TUTORIAL_OPEN_MENU_EVENT,
+  dispatchTourReplay,
+} from "@/utils/tutorial.utils";
 
 export const HeaderBtn = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -39,12 +43,21 @@ export const HeaderBtn = () => {
 
   useEffect(() => {
     document.addEventListener("mousedown", handleClickOutside);
+    const onTourMenu = (event: Event) => {
+      const detail = (event as CustomEvent<{ open?: boolean }>).detail;
+      setIsOpen(Boolean(detail?.open));
+    };
+    window.addEventListener(TUTORIAL_OPEN_MENU_EVENT, onTourMenu);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener(TUTORIAL_OPEN_MENU_EVENT, onTourMenu);
     };
   }, []);
 
   const handleClickOutside = (event: MouseEvent) => {
+    if (document.querySelector("[data-tour-overlay='true']")) {
+      return;
+    }
     if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
       setIsOpen(false);
     }
@@ -84,6 +97,7 @@ export const HeaderBtn = () => {
             aria-expanded={isOpen}
             aria-haspopup="menu"
             aria-label="Menu"
+            data-tour="menu"
             onClick={() => setIsOpen(!isOpen)}
             className="flex items-center gap-2 rounded-full border-4 border-transparent hover:border-opacity-40 hover:border-sky-500 transition-all duration-300 px-1"
           >
@@ -101,7 +115,11 @@ export const HeaderBtn = () => {
           </button>
         </Tooltip>
         {isOpen && (
-          <ItemCard className="absolute right-0 mt-2 min-w-48 w-[80vw]  max-w-[400px] flex flex-col gap-4 z-50">
+          <div
+            className="absolute right-0 mt-2 z-[90]"
+            data-tour="menu-panel"
+          >
+          <ItemCard className="min-w-48 w-[80vw] max-w-[400px] flex flex-col gap-4">
             <ItemCardHeader className="flex flex-col justify-center items-center relative">
               <h3 className=" font-bold min-h-[50px]">{profile?.username}</h3>
               <Image
@@ -124,6 +142,7 @@ export const HeaderBtn = () => {
               </div>
               <div className="   flex items-center justify-center gap-3 md:px-5">
                 <ThemeToggle />
+                <NotificationToggle />
                 <Tooltip
                   title={
                     status === "authenticated"
@@ -161,6 +180,7 @@ export const HeaderBtn = () => {
                 <>
                   <Link
                     href="/dashboard/setting"
+                    data-tour="menu-settings"
                     className="px-3 py-2 rounded-md text-gray-100 flex items-center gap-2 font-light transition-colors duration-200 hover:bg-sky-950 hover:text-orange-300"
                     onClick={() => setIsOpen(false)}
                   >
@@ -185,8 +205,19 @@ export const HeaderBtn = () => {
                   </Link>
                 </>
               )}
+              <button
+                type="button"
+                className="px-3 py-2 rounded-md text-left text-gray-100 font-light transition-colors duration-200 hover:bg-sky-950 hover:text-orange-300"
+                onClick={() => {
+                  setIsOpen(false);
+                  dispatchTourReplay();
+                }}
+              >
+                Revoir le tuto
+              </button>
             </nav>
           </ItemCard>
+          </div>
         )}
       </div>
     </Suspense>

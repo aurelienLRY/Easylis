@@ -1,5 +1,6 @@
 /**
- * Jeu de données local : compte salarié, activités, sessions, CA, et historique N-1 / N-2.
+ * Jeu de données local : compte salarié, activités, sessions, CA, historique N-1 / N-2,
+ * pastilles de responsable, et tutos remis à zéro.
  *
  * Refuse toute URI qui n'est pas locale, pour ne jamais toucher Atlas.
  *
@@ -76,6 +77,7 @@ const userSchema = new mongoose.Schema(
     calendar: { type: Boolean, default: false },
     role: { type: mongoose.Schema.Types.ObjectId, default: null },
     roleCode: { type: String, default: "SALARIE" },
+    completedTutorials: { type: [String], default: [] },
   },
   { timestamps: true }
 );
@@ -120,6 +122,8 @@ const sessionSchema = new mongoose.Schema({
   placesReserved: Number,
   type_formule: String,
   duration: String,
+  handledByUserId: { type: String, default: null },
+  handledBySource: { type: String, default: null },
 });
 
 const customerSchema = new mongoose.Schema({
@@ -148,6 +152,8 @@ const customerSchema = new mongoose.Schema({
   tarification: String,
   privacyAcceptedAt: Date,
   privacyPolicyVersion: String,
+  handledByUserId: { type: String, default: null },
+  handledBySource: { type: String, default: null },
 });
 
 const User = mongoose.models.User || mongoose.model("User", userSchema);
@@ -176,7 +182,7 @@ async function upsertSpot(data) {
   });
 }
 
-async function createCustomer(session, person, price, peopleCount) {
+async function createCustomer(session, person, price, peopleCount, handler) {
   const people_list = [];
   for (let index = 0; index < peopleCount; index += 1) {
     people_list.push({
@@ -194,7 +200,9 @@ async function createCustomer(session, person, price, peopleCount) {
     validatedAt: new Date(),
     canceledAt: null,
     status: "Validated",
-    typeOfReservation: "ByCompany",
+    typeOfReservation: handler?.typeOfReservation || "ByCompany",
+    handledBySource: handler?.handledBySource || null,
+    handledByUserId: handler?.handledByUserId || null,
     number_of_people: peopleCount,
     last_name: await encryptName(person.lastName),
     first_names: await encryptName(person.firstName),
@@ -245,6 +253,7 @@ await User.findOneAndUpdate(
     lastName: await encryptName("Martin"),
     role: employeeRole?._id || null,
     roleCode: "SALARIE",
+    completedTutorials: [],
   },
   { upsert: true, returnDocument: "after" }
 );
@@ -333,7 +342,34 @@ const currentSessions = [
   { date: "2027-01-18T10:00:00", activity: viaFerrata, spot: ferrataSpot, formule: "half_day", duration: "3h00", start: "10:00", end: "13:00", price: 50, people: 1 },
 ];
 
+const manager = await User.findOne({ roleCode: "GERANT" });
+if (manager?._id) {
+  await User.updateOne({ _id: manager._id }, { $set: { completedTutorials: [] } });
+}
+const employee = await User.findOne({ email: employeeEmail });
+let handlerToggle = 0;
+
+function nextHandler() {
+  handlerToggle += 1;
+  if (handlerToggle % 3 === 0) {
+    return { handledBySource: "website", handledByUserId: null, typeOfReservation: "ByWeb" };
+  }
+  if (handlerToggle % 2 === 0 && employee?._id) {
+    return {
+      handledBySource: "user",
+      handledByUserId: String(employee._id),
+      typeOfReservation: "ByCompany",
+    };
+  }
+  return {
+    handledBySource: manager?._id ? "user" : null,
+    handledByUserId: manager?._id ? String(manager._id) : null,
+    typeOfReservation: "ByCompany",
+  };
+}
+
 async function insertSession(entry, status) {
+  const handler = nextHandler();
   const session = await Session.create({
     status,
     date: new Date(entry.date),
@@ -345,9 +381,11 @@ async function insertSession(entry, status) {
     placesReserved: entry.people,
     type_formule: entry.formule,
     duration: entry.duration,
+    handledBySource: handler.handledBySource,
+    handledByUserId: handler.handledByUserId,
   });
   const person = customers[Math.abs(entry.date.length + entry.people) % customers.length];
-  await createCustomer(session, person, entry.price, entry.people);
+  await createCustomer(session, person, entry.price, entry.people, handler);
   return session;
 }
 

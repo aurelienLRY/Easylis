@@ -8,6 +8,7 @@ type YearCompareTogglesProps = {
   n2: boolean;
   onN1Change: (value: boolean) => void;
   onN2Change: (value: boolean) => void;
+  tourId?: string;
 };
 
 /**
@@ -19,9 +20,13 @@ export function YearCompareToggles({
   n2,
   onN1Change,
   onN2Change,
+  tourId,
 }: YearCompareTogglesProps) {
   return (
-    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+    <div
+      className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4"
+      data-tour={tourId}
+    >
       <Switch
         isSelected={n1}
         size="sm"

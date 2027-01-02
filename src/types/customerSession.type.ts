@@ -36,4 +36,7 @@ export interface ICustomerSession {
     privacyAcceptedAt?: Date | null;
     privacyPolicyVersion?: string | null;
     anonymizedAt?: Date | null;
+    handledByUserId?: string | null;
+    handledBySource?: "user" | "website" | null;
+    handler?: import("./handler.type").IHandlerBadge | null;
   }

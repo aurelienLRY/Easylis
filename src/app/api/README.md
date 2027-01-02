@@ -14,6 +14,10 @@ api/
 │       └── route.ts
 ├── user/                     # Gestion des utilisateurs
 │   └── route.ts
+├── tutorial/                 # Tuto des nouveautés
+│   └── route.ts
+├── notifications/            # Abonnements push des navigateurs
+│   └── route.ts
 ├── uploadFiles/              # Gestion des fichiers
 │   └── route.ts
 ├── session-photos/           # Photos liées aux sessions (CRUD + partage)
@@ -82,6 +86,19 @@ POST   /api/user - Créer un utilisateur
 PUT    /api/user - Mettre à jour le profil
 DELETE /api/user - Supprimer un utilisateur
 ```
+
+### 📘 `tutorial/` - Tuto des nouveautés
+**Fonction :** Savoir si le compte a déjà vu le parcours guidé, et l'enregistrer.
+- **`GET /api/tutorial`** : état du tuto courant
+- **`POST /api/tutorial`** : marque le tuto comme vu, y compris après **Passer**
+
+### 🔔 `notifications/` - Notifications de réservation
+**Fonction :** Enregistrer chaque navigateur du compte, ordinateur ou téléphone.
+- **`GET /api/notifications`** : éligibilité, clé publique VAPID, nombre d'appareils
+- **`POST /api/notifications`** : enregistre le navigateur courant
+- **`DELETE /api/notifications`** : retire le navigateur courant
+
+Le super admin n'est pas destinataire. Détail : `docs/19-notifications.md`.
 
 ### 📁 `uploadFiles/` - Gestion des fichiers
 **Fonction :** Upload et gestion des fichiers

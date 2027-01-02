@@ -22,11 +22,15 @@ feature/ma-fonctionnalite
 
 ## Règles
 
-1. On ne pousse pas directement sur `PRODUCTION`
+1. On ne pousse pas directement sur `STAGING`, `PRE-PRODUCTION` ni `PRODUCTION`
 2. Une feature part de `STAGING`
 3. `PRE-PRODUCTION` ne reçoit que `STAGING`
 4. `PRODUCTION` ne reçoit que `PRE-PRODUCTION`
 5. Les secrets ne sont jamais commités
+6. Une PR ne se merge que si la CI est verte : types, tests, lint et build
+7. `PRODUCTION` n'accepte une PR que si ces contrôles ont réussi sur la branche à merger
+
+Les rulesets GitHub `Protection STAGING`, `Protection PRE-PRODUCTION` et `Protection PRODUCTION` appliquent ces règles.
 
 ## Nommage des branches de travail
 

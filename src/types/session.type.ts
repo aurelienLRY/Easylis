@@ -23,4 +23,7 @@ export interface ISession {
     placesReserved: number;
     type_formule: "half_day" | "full_day";
     duration?: string;
+    handledByUserId?: string | null;
+    handledBySource?: "user" | "website" | null;
+    handler?: import("./handler.type").IHandlerBadge | null;
   }

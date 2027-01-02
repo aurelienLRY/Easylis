@@ -214,7 +214,7 @@ const SessionsList = ({ sessions, modals }: SessionsListProps) => (
   <>
     {DisplayHeaderMessage(sessions.length)}
     <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 justify-items-center">
-      {sessions.map((session) => (
+      {sessions.map((session, index) => (
         <SessionCard
           key={session._id}
           sessionWithDetails={session}
@@ -223,6 +223,7 @@ const SessionsList = ({ sessions, modals }: SessionsListProps) => (
           addCustomerModal={modals.customerModal.openModal}
           canceledCustomerModal={modals.canceledCustomerModal.openModal}
           photoModal={modals.photoModal.openModal}
+          tourTarget={index === 0}
         />
       ))}
     </div>

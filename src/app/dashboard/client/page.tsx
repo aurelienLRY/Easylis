@@ -15,6 +15,7 @@ import {
   StatusBadge,
   SecondaryButton,
   PrimaryButton,
+  HandlerBadge,
 } from "@/components";
 import { ICustomerSession } from "@/types";
 import {
@@ -491,6 +492,9 @@ const ClientPage = () => {
                       />
                     </th>
                     <th scope="col" className="px-3 py-3">
+                      Suivi
+                    </th>
+                    <th scope="col" className="px-3 py-3">
                       <button
                         type="button"
                         className={sortHeaderBtnClass}
@@ -574,6 +578,9 @@ const ClientPage = () => {
                             aria-label={`Sélectionner ${r.last_name} ${r.first_names}`}
                             className="h-4 w-4 rounded border-gray-300"
                           />
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <HandlerBadge handler={r.handler} />
                         </td>
                         <td className="px-3 py-2.5 font-medium">{r.last_name}</td>
                         <td className="px-3 py-2.5">{r.first_names}</td>

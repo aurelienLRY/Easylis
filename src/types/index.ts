@@ -29,6 +29,14 @@ export type {
 export type { IEmailTemplate } from "@/types/emailTemplate.type";
 export type { ISessionPhoto } from "@/types/sessionPhoto.type";
 export type {
+  IHandlerBadge,
+  InterventionAction,
+  InterventionTargetType,
+  HandledBySource,
+} from "@/types/handler.type";
+export type { TutorialRole, TutorialStep, TutorialStatus } from "@/types/tutorial.type";
+export type { IPushSubscription, StaffPushPayload } from "@/types/notification.type";
+export type {
   ICalendarTokenInfo,
   ICalendarEvent,
   IEventModel,

@@ -1,14 +1,15 @@
 /*libraries*/
 import React from "react";
 import { signOut } from "next-auth/react";
+import { unsubscribeCurrentBrowser } from "@/libs/notifications/client";
 import { Tooltip } from "antd";
 
 /*icons*/
 import { FaSignOutAlt } from "react-icons/fa";
 
 /**
- * SingOutBtn Component
- * @returns {JSX.Element} Le composant bouton de déconnexion.
+ * Bouton de déconnexion.
+ * Retire d'abord ce navigateur des notifications, pour ne plus prévenir un appareil quitté.
  */
 export function SingOutBtn() {
   return (
@@ -16,7 +17,9 @@ export function SingOutBtn() {
       <div className="group relative">
         <Tooltip title="se déconnecter">
           <button
-            onClick={() => signOut()}
+            onClick={() => {
+              void unsubscribeCurrentBrowser().finally(() => signOut());
+            }}
             className=" text-white text-sm p-2 rounded-md "
           >
             <FaSignOutAlt />
