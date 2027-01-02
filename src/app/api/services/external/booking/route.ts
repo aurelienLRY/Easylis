@@ -13,8 +13,14 @@ import { IBooking, IReservationSession } from "./type";
 import { emailScenarios, generateEmail } from "@/services/Mailer/clientSide";
 import { GET_SERVER_SESSION_WITH_DETAILS } from "@/libs/ServerAction";
 import { nodeMailerSenderAPI } from "@/services/Mailer/serverSide";
+import { applyEmailBrandingFromSettings } from "@/libs/settings/applyEmailBranding";
+import { recordWebsiteIntervention } from "@/libs/interventions/tracking";
+import { notifyPendingWebsiteBooking } from "@/libs/notifications/push";
 
 
+/**
+ * Crée une réservation depuis le site marchand.
+ */
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -69,10 +75,26 @@ export async function POST(req: NextRequest) {
   tarification: BookingVerified.customer.tarification,
   price_applicable: BookingVerified.customer.price_applicable,
   price_total: BookingVerified.customer.price_total,
+  privacyAcceptedAt: body.privacyAccepted ? new Date() : null,
+  privacyPolicyVersion: body.privacyAccepted ? "2027-01-01" : null,
 }
 
    // Création du client
-  const newCustomer = await CustomerSession.create(preCustomer);
+   const newCustomer = await CustomerSession.create(preCustomer);
+   await recordWebsiteIntervention({
+     targetType: "session",
+     targetId: String(newSession._id),
+     sessionId: String(newSession._id),
+     action: "created",
+   });
+   await recordWebsiteIntervention({
+     targetType: "booking",
+     targetId: String(newCustomer._id),
+     sessionId: String(newSession._id),
+     action: "created",
+   });
+   // Prévient l'équipe : la réservation web est en attente. Un échec push n'annule pas la demande.
+   await notifyPendingWebsiteBooking();
    // Mise à jour de la session
    await Session.findByIdAndUpdate(newSession._id, { $inc: { placesReserved: BookingVerified.customer.number_of_people } }, { returnDocument: "after" });
 
@@ -88,6 +110,7 @@ export async function POST(req: NextRequest) {
 
    // Envoi de l'email de confirmation avec gestion d'erreur
    try {
+     await applyEmailBrandingFromSettings();
      const PreEmail = generateEmail(emailScenarios.BOOKING_REQUEST, {
        customer: preCustomer,
        session: sessionWithDetails, 
@@ -196,10 +219,22 @@ export async function POST(req: NextRequest) {
       tarification: BookingVerified.customer.tarification,
       price_applicable: BookingVerified.customer.price_applicable,
       price_total: BookingVerified.customer.price_total,
+      privacyAcceptedAt:
+        body.privacyAccepted || customer.privacyAccepted ? new Date() : null,
+      privacyPolicyVersion:
+        body.privacyAccepted || customer.privacyAccepted ? "2027-01-01" : null,
     };
 
     // Création du client
     const newCustomer = await CustomerSession.create(preCustomer);
+    await recordWebsiteIntervention({
+      targetType: "booking",
+      targetId: String(newCustomer._id),
+      sessionId,
+      action: "created",
+    });
+    // Prévient l'équipe : la réservation web est en attente. Un échec push n'annule pas la demande.
+    await notifyPendingWebsiteBooking();
 
     // Mise à jour du nombre de places réservées dans la session
     await Session.findByIdAndUpdate(
@@ -221,6 +256,7 @@ export async function POST(req: NextRequest) {
 
     // Envoi de l'email de confirmation avec gestion d'erreur
     try {
+      await applyEmailBrandingFromSettings();
       const PreEmail = generateEmail(emailScenarios.BOOKING_REQUEST, {
         customer: preCustomer,
         session: sessionWithDetails, 

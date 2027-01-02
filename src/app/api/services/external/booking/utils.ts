@@ -8,6 +8,9 @@ import { IBooking, IParticipant } from "./type";
 
 
 
+/**
+ * Vérifie qu'une activité existe avant une réservation externe.
+ */
 export const checkIfActivityExists = async (activityId: string) => {
     try {
         const activityExists = await Activity.findById(activityId);
@@ -18,6 +21,9 @@ export const checkIfActivityExists = async (activityId: string) => {
     }
 }
 
+/**
+ * Vérifie qu'un spot existe avant une réservation externe.
+ */
 export const checkIfSpotExists = async (spotId: string) => {
     try {
         const spotExists = await Spot.findById(spotId);
@@ -28,6 +34,9 @@ export const checkIfSpotExists = async (spotId: string) => {
     }
 }
 
+/**
+ * Sanitise une réservation reçue depuis le site marchand.
+ */
 export const xssBooking = async (booking: IBooking) => {
     try {
         const xssBooking = {

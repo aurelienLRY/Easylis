@@ -29,6 +29,9 @@ const TActivity = {
     "__v": "number"
 }
 
+/**
+ * Liste les activités pour le site marchand.
+ */
 export async function GET(req: NextRequest) {
   try {
     await connectDBOnce();

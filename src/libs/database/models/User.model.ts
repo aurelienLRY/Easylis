@@ -23,6 +23,14 @@ const UserSchema = new Schema<IUser>(
     calendar: { type: Boolean, default: false },
     tokenCalendar: { type: String, default: null },
     tokenRefreshCalendar: { type: String, default: null },
+    role: { type: Schema.Types.ObjectId, ref: "Role", default: null },
+    roleCode: {
+      type: String,
+      enum: ["GERANT", "SALARIE"],
+      default: "SALARIE",
+    },
+    // Identifiants des tutos déjà vus, pour ne pas les relancer tout seuls.
+    completedTutorials: { type: [String], default: [] },
   },
   { timestamps: true }
 );
@@ -40,6 +48,12 @@ UserSchema.pre("save", async function () {
     if (this.phone) {
       this.phone = await crypto.encrypt(this.phone);
     }
+    if (this.tokenCalendar) {
+      this.tokenCalendar = await crypto.encrypt(this.tokenCalendar);
+    }
+    if (this.tokenRefreshCalendar) {
+      this.tokenRefreshCalendar = await crypto.encrypt(this.tokenRefreshCalendar);
+    }
   } catch (error) {
     console.error("Error encrypting user data:", error);
   }
@@ -56,6 +70,12 @@ UserSchema.pre("findOneAndUpdate", async function () {
   if (update.phone) {
     update.phone = await crypto.encrypt(update.phone);
   }
+  if (update.tokenCalendar) {
+    update.tokenCalendar = await crypto.encrypt(update.tokenCalendar);
+  }
+  if (update.tokenRefreshCalendar) {
+    update.tokenRefreshCalendar = await crypto.encrypt(update.tokenRefreshCalendar);
+  }
 });
 
 UserSchema.post("findOneAndUpdate", async function (doc) {
@@ -67,6 +87,20 @@ UserSchema.post("findOneAndUpdate", async function (doc) {
   }
   if (doc.phone !== null) {
     doc.phone = await crypto.decrypt(doc.phone);
+  }
+  if (doc.tokenCalendar) {
+    try {
+      doc.tokenCalendar = await crypto.decrypt(doc.tokenCalendar);
+    } catch {
+      /* jeton historique encore en clair */
+    }
+  }
+  if (doc.tokenRefreshCalendar) {
+    try {
+      doc.tokenRefreshCalendar = await crypto.decrypt(doc.tokenRefreshCalendar);
+    } catch {
+      /* jeton historique encore en clair */
+    }
   }
   if (doc?.password) {
     delete doc.password;
@@ -84,6 +118,20 @@ UserSchema.post("find", async function (docs) {
     if (doc.phone !== null) {
       doc.phone = await crypto.decrypt(doc.phone);
     }
+    if (doc.tokenCalendar) {
+      try {
+        doc.tokenCalendar = await crypto.decrypt(doc.tokenCalendar);
+      } catch {
+        /* jeton historique encore en clair */
+      }
+    }
+    if (doc.tokenRefreshCalendar) {
+      try {
+        doc.tokenRefreshCalendar = await crypto.decrypt(doc.tokenRefreshCalendar);
+      } catch {
+        /* jeton historique encore en clair */
+      }
+    }
   }
 });
 
@@ -97,6 +145,20 @@ UserSchema.post("findOne", async function (doc) {
     }
     if (doc.phone !== null) {
       doc.phone = await crypto.decrypt(doc.phone);
+    }
+    if (doc.tokenCalendar) {
+      try {
+        doc.tokenCalendar = await crypto.decrypt(doc.tokenCalendar);
+      } catch {
+        /* jeton historique encore en clair */
+      }
+    }
+    if (doc.tokenRefreshCalendar) {
+      try {
+        doc.tokenRefreshCalendar = await crypto.decrypt(doc.tokenRefreshCalendar);
+      } catch {
+        /* jeton historique encore en clair */
+      }
     }
   } catch (error) {
     console.error("Error decrypting user data:", error);

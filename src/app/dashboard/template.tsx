@@ -9,6 +9,8 @@ import {
   DashboardNav,
   LoadingSpinner,
   EmailTemplateEditor,
+  ProductTour,
+  NotificationCenter,
 } from "@/components";
 
 /* Store */
@@ -75,9 +77,11 @@ export default function Template({ children }: { children: React.ReactNode }) {
         <h1 className="text-4xl font-bold">{getPathname(pathname)}</h1>
         <DashboardNav />
       </div>
+      <NotificationCenter />
       <Suspense fallback={<LoadingSpinner className="h-screen" />}>
         {children}
       </Suspense>
+      <ProductTour />
       {/* SingOutBtn */}
       <SingOutBtn />
       {/* Email Template Editor */}
@@ -125,6 +129,10 @@ export const getPathname = (pathname: string) => {
       return "Mon compte";
     case "/dashboard/setting":
       return "Paramètres";
+    case "/dashboard/staff":
+      return "Équipe";
+    case "/dashboard/rgpd":
+      return "RGPD";
     default:
       return "Dashboard";
   }

@@ -25,6 +25,9 @@ import { useMailer } from "@/hooks/useMailer";
  * Hooks pour les actions sur les clients
  * @returns
  */
+/**
+ * Hook client pour créer, modifier et annuler une réservation.
+ */
 export const useCustomer = () => {
   const {  updateEvent, generateEventFromSession , addEvent , checkEventExists } = useGoogleCalendar();
   const [isSubmitting, setIsSubmitting] = useState(false);

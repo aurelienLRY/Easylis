@@ -3,6 +3,8 @@ import nodemailer from "nodemailer";
 import { IEmailSendResult, IMailerConfig, EmailErrorType } from "../clientSide/types";
 import { analyzeEmailError } from "../clientSide/errorHandler";
 import { CREATE_EMAIL_LOG, CREATE_EMAIL_LOG_SERVER } from "@/libs/ServerAction/emailLog.actions";
+import { getPublicBranding } from "@/libs/settings/appSettings";
+import { setEmailBranding } from "@/libs/settings/emailBranding";
 
 /**
  * Configuration par défaut du mailer
@@ -114,8 +116,21 @@ export const nodeMailerSender = async (
         throw new Error("Le serveur SMTP n'est pas disponible");
       }
 
+      let fromName = "Easylis";
+      try {
+        const branding = await getPublicBranding();
+        fromName = branding.companyName || branding.brandName || fromName;
+        setEmailBranding({
+          companyName: branding.companyName,
+          contactEmail: branding.email,
+          phone: branding.phone,
+        });
+      } catch {
+        /* repli générique si les paramètres ne sont pas lisibles */
+      }
+
       const mailOptions = {
-        from: `Occitanie Evasion <${process.env.SMTP_EMAIL}>`,
+        from: `${fromName} <${process.env.SMTP_EMAIL}>`,
         to: email,
         subject: subject,
         html: html,

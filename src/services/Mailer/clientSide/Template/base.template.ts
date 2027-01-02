@@ -1,4 +1,5 @@
 import { IEmailTemplateData } from "./types";
+import { getEmailBranding } from "@/libs/settings/emailBranding";
 
 /**
  * Génération du template de l'email
@@ -6,6 +7,7 @@ import { IEmailTemplateData } from "./types";
 export const generateEmailTemplate = (
   templateData: IEmailTemplateData
 ): string => {
+  const branding = getEmailBranding();
   return `
     <!DOCTYPE html>
     <html lang="fr">
@@ -42,25 +44,25 @@ export const generateEmailTemplate = (
             Je reste à votre disposition par mail ou par téléphone pour toute question éventuelle.<br>
             A très bientôt pour une évasion en pleine nature ! <br>
             Bien à vous,<br>
-            ${templateData.profile_from.firstName}
+            ${[templateData.profile_from.firstName, templateData.profile_from.lastName]
+              .filter(Boolean)
+              .join(" ")}
           </p>
           </div>
       
 
           <div style="background-color: #075985; color: white; padding: 20px; text-align: center; font-size: 14px;">
             <div style="margin-bottom: 10px;">
-              <a href="mailto:contact@occitanie-evasion.com" style="color: white; text-decoration: none;">
-                contact@occitanie-evasion.com
+              <a href="mailto:${branding.contactEmail}" style="color: white; text-decoration: none;">
+                ${branding.contactEmail}
               </a>
               <br>
-              <a href="tel:${
-                templateData.profile_from.phone
-              }" style="color: white; text-decoration: none;">
-                ${templateData.profile_from.phone}
+              <a href="tel:${branding.phone}" style="color: white; text-decoration: none;">
+                ${branding.phone}
               </a>
             </div>
             <p style="margin: 0; opacity: 0.8;">
-              © ${new Date().getFullYear()} Occitanie évasion | Tous droits réservés.
+              © ${new Date().getFullYear()} ${branding.companyName} | Tous droits réservés.
             </p>
           </div>
         </div>

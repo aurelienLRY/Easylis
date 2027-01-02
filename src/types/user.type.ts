@@ -17,4 +17,7 @@ export interface IUser {
   tokenCalendar: string | null;
   tokenRefreshCalendar: string | null;
   phone?: string;
+  role?: string | null;
+  roleCode?: "GERANT" | "SALARIE";
+  completedTutorials?: string[];
 }

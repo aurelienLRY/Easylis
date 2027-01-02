@@ -1,4 +1,8 @@
 "use server";
+/**
+ * Agrégation serveur des sessions avec activité, spot et réservations.
+ * Utilisée par le dashboard pour éviter plusieurs allers-retours client.
+ */
 /* Models */
 import {
   Activity,
@@ -6,6 +10,10 @@ import {
   Spot,
   Session,
 } from "@/libs/database";
+import {
+  attachSessionHandlers,
+  ensureInterventionMigration,
+} from "@/libs/interventions/tracking";
 
 /*Types*/
 import {
@@ -16,9 +24,14 @@ import {
   ISessionWithDetails,
 } from "@/types";
 
+/**
+ * Agrège une session avec son activité, son spot et ses réservations.
+ * @param sessionId - Identifiant de la session
+ */
 export const GET_SERVER_SESSION_WITH_DETAILS = async (
   sessionId: string
 ): Promise<ISessionWithDetails> => {
+  await ensureInterventionMigration();
   const session = (await Session.findById(sessionId)) as ISession;
   const activity = (await Activity.findById(session.activity)) as IActivity;
   const spot = (await Spot.findById(session.spot)) as ISpot;
@@ -37,9 +50,12 @@ export const GET_SERVER_SESSION_WITH_DETAILS = async (
     spot: spot && spot,
     customerSessions: customerSessionFiltered && customerSessionFiltered,
   } as ISessionWithDetails;
-  return sessionWithDetails;
+  return attachSessionHandlers(sessionWithDetails);
 };
 
+/**
+ * Agrège toutes les sessions avec leurs détails.
+ */
 export const GET_SERVER_SESSIONS_WITH_DETAILS = async (): Promise<
   ISessionWithDetails[]
 > => {

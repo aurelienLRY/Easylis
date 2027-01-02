@@ -1,4 +1,9 @@
 "use server";
+/**
+ * Server Actions des réservations clients.
+ * Création, mise à jour, annulation et suppression.
+ * Les données personnelles sont chiffrées par le modèle CustomerSession.
+ */
 /* libs */
 import * as yup from "yup";
 import xss from "xss";
@@ -21,6 +26,11 @@ import {
 
 /* Actions */
 import { GET_SERVER_SESSION_WITH_DETAILS } from "@/libs/ServerAction";
+import {
+  attachBookingHandler,
+  ensureInterventionMigration,
+  recordStaffIntervention,
+} from "@/libs/interventions/tracking";
 
 /*
  * Validate the customerSession
@@ -91,7 +101,13 @@ export async function CREATE_CUSTOMER_SESSION(
     if (!UpdateSession) {
       throw new Error("Erreur lors de la mise à jour de la session ");
     }
-    const prepareCustomerSession = { ...xssCustomer, createdAt: new Date() };
+    const prepareCustomerSession = {
+      ...xssCustomer,
+      createdAt: new Date(),
+      privacyAcceptedAt: xssCustomer.privacyAcceptedAt || new Date(),
+      privacyPolicyVersion:
+        xssCustomer.privacyPolicyVersion || "2027-01-01",
+    };
 
     if (prepareCustomerSession.status === "Validated") {
       prepareCustomerSession.validatedAt = new Date();
@@ -102,6 +118,18 @@ export async function CREATE_CUSTOMER_SESSION(
     if (!newCustomerSession) {
       throw new Error("Erreur lors de l'ajout du client à la session");
     }
+    await recordStaffIntervention({
+      targetType: "booking",
+      targetId: String(newCustomerSession._id),
+      sessionId: String(UpdateSession._id),
+      action: prepareCustomerSession.status === "Validated" ? "validated" : "created",
+    });
+    await recordStaffIntervention({
+      targetType: "session",
+      targetId: String(UpdateSession._id),
+      sessionId: String(UpdateSession._id),
+      action: "updated",
+    });
 
     const sessionWithDetails = (await GET_SERVER_SESSION_WITH_DETAILS(
       UpdateSession._id!
@@ -141,10 +169,14 @@ export async function CREATE_CUSTOMER_SESSION(
 export async function GET_CUSTOMER_SESSIONS(): Promise<ICallbackForCustomerSessions> {
   try {
     await connectDBOnce();
+    await ensureInterventionMigration();
     const sessions = (await CustomerSession.find()) as ICustomerSession[];
+    const withHandlers = await Promise.all(
+      sessions.map((booking) => attachBookingHandler(booking))
+    );
     return {
       success: true,
-      data: JSON.parse(JSON.stringify(sessions)),
+      data: JSON.parse(JSON.stringify(withHandlers)),
       error: null,
       feedback: null,
     };
@@ -242,6 +274,17 @@ export const UPDATE_CUSTOMER_SESSION = async (
     if (!updatedCustomer) {
       throw new Error("Customer not found");
     }
+    await recordStaffIntervention({
+      targetType: "booking",
+      targetId: customerId,
+      sessionId: String(updatedCustomer.sessionId),
+      action:
+        xssData.status === "Canceled"
+          ? "canceled"
+          : xssData.status === "Validated"
+            ? "validated"
+            : "updated",
+    });
 
     /* Update session */
     if (updatedCustomer.number_of_people !== oldCustomer.number_of_people) {
@@ -326,6 +369,12 @@ export const CANCEL_CUSTOMER_SESSION = async (
       if (!result) {
         throw new Error("Erreur lors de l'annulation de la réservation");
       }
+      await recordStaffIntervention({
+        targetType: "booking",
+        targetId: customerSessionId,
+        sessionId: String(customerSession.sessionId),
+        action: "canceled",
+      });
 
       const session = (await Session.findById(
         customerSession.sessionId
@@ -378,11 +427,26 @@ export const CANCEL_CUSTOMER_SESSION = async (
   }
 };
 
+/**
+ * Supprime définitivement une réservation client.
+ * @param customerSessionId - Identifiant de la réservation
+ */
 export const DELETE_CUSTOMER_SESSION = async (
   customerSessionId: string
 ): Promise<ICallbackForCustomerSession> => {
   try {
     await connectDBOnce();
+    const existing = (await CustomerSession.findById(
+      customerSessionId
+    )) as ICustomerSession | null;
+    if (existing) {
+      await recordStaffIntervention({
+        targetType: "booking",
+        targetId: customerSessionId,
+        sessionId: String(existing.sessionId),
+        action: "deleted",
+      });
+    }
     const result = await CustomerSession.findByIdAndDelete(customerSessionId);
     if (!result) {
       throw new Error("Erreur lors de la suppression de la réservation");

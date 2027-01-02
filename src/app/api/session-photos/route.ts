@@ -59,6 +59,9 @@ const cleanupExpiredPhotos = async () => {
   );
 };
 
+/**
+ * Liste les photos d'une session pour le back-office.
+ */
 export async function GET(request: NextRequest) {
   try {
     ensureExternalConfig();
@@ -106,6 +109,9 @@ export async function GET(request: NextRequest) {
   }
 }
 
+/**
+ * Upload une ou plusieurs photos de session vers le stockage externe.
+ */
 export async function POST(request: NextRequest) {
   try {
     ensureExternalConfig();
@@ -235,6 +241,9 @@ export async function POST(request: NextRequest) {
   }
 }
 
+/**
+ * Supprime une photo de session.
+ */
 export async function DELETE(request: NextRequest) {
   try {
     ensureExternalConfig();

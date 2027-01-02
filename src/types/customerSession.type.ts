@@ -33,4 +33,10 @@ export interface ICustomerSession {
     tarification: "reduced" | "standard" | "acm";
     price_applicable: number;
     price_total: number;
+    privacyAcceptedAt?: Date | null;
+    privacyPolicyVersion?: string | null;
+    anonymizedAt?: Date | null;
+    handledByUserId?: string | null;
+    handledBySource?: "user" | "website" | null;
+    handler?: import("./handler.type").IHandlerBadge | null;
   }

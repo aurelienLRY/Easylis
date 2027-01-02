@@ -16,4 +16,6 @@ export const userSchema = yup.object().shape({
   calendar: yup.boolean(),
   tokenCalendar: yup.string().nullable(),
   tokenRefreshCalendar: yup.string().nullable(),
+  role: yup.string().nullable(),
+  roleCode: yup.string().oneOf(["GERANT", "SALARIE"]).optional(),
 });

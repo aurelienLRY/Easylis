@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleAuthorization } from "@/services";
 
+/**
+ * Retourne l'URL OAuth Google Calendar.
+ */
 export async function GET(req: NextRequest) {
   try {
     const origin = req.nextUrl.searchParams.get("origin") || "/dashboard";

@@ -24,6 +24,9 @@ const TSpot = {
 }
     
 
+/**
+ * Liste les spots pour le site marchand.
+ */
 export async function GET(req: NextRequest) {
   try {
     await connectDBOnce();

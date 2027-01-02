@@ -1,4 +1,8 @@
 "use server";
+/**
+ * Server Actions des sessions (créneaux).
+ * CRUD, lecture détaillée, validation Yup et sanitization XSS.
+ */
 /* libs */
 import * as yup from "yup";
 import xss from "xss";
@@ -21,6 +25,7 @@ import {
   GET_SERVER_SESSION_WITH_DETAILS,
 } from "@/libs/ServerAction";
 import { sessionSchema } from "@/libs/yup";
+import { recordStaffIntervention } from "@/libs/interventions/tracking";
 
 /**
  * Validate session
@@ -85,6 +90,12 @@ export async function CREATE_SESSION(
     /* create session */
     const newSession = new Session(xssData);
     await newSession.save();
+    await recordStaffIntervention({
+      targetType: "session",
+      targetId: String(newSession._id),
+      sessionId: String(newSession._id),
+      action: "created",
+    });
 
     /* get session with details */
     const sessionWithDetails = (await GET_SERVER_SESSION_WITH_DETAILS(
@@ -249,6 +260,7 @@ export const UPDATE_SESSION = async (
     };
 
     await connectDBOnce();
+    const previousSession = await Session.findById(sessionId);
     const updatedSession = await Session.findByIdAndUpdate(
       sessionId,
       updateData,
@@ -257,6 +269,17 @@ export const UPDATE_SESSION = async (
     if (!updatedSession) {
       throw new Error("Session non trouvée");
     }
+    await recordStaffIntervention({
+      targetType: "session",
+      targetId: sessionId,
+      sessionId,
+      action:
+        xssData.status === "Archived" && previousSession?.status !== "Archived"
+          ? "archived"
+          : xssData.status === "Actif" && previousSession?.status !== "Actif"
+            ? "validated"
+            : "updated",
+    });
     const sessionWithDetails = await GET_SERVER_SESSION_WITH_DETAILS(sessionId);
     return {
       success: true,
@@ -288,9 +311,8 @@ export const UPDATE_SESSION = async (
 };
 
 /**
- *
- * @param sessionId
- * @returns {success: boolean, data: ISession | null, error: string | null, feedback: string | null}
+ * Supprime une session uniquement si elle est archivée.
+ * @param sessionId - Identifiant de la session
  */
 export const DELETE_SESSION = async (
   sessionId: string
@@ -304,6 +326,12 @@ export const DELETE_SESSION = async (
     if (session.status !== "Archived") {
       throw new Error("La session doit être archivée");
     } else if (session.status === "Archived") {
+      await recordStaffIntervention({
+        targetType: "session",
+        targetId: sessionId,
+        sessionId,
+        action: "deleted",
+      });
       const result = await Session.findByIdAndDelete(sessionId);
       return {
         success: true,

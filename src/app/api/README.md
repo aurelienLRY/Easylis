@@ -14,6 +14,10 @@ api/
 │       └── route.ts
 ├── user/                     # Gestion des utilisateurs
 │   └── route.ts
+├── tutorial/                 # Tuto des nouveautés
+│   └── route.ts
+├── notifications/            # Abonnements push des navigateurs
+│   └── route.ts
 ├── uploadFiles/              # Gestion des fichiers
 │   └── route.ts
 ├── session-photos/           # Photos liées aux sessions (CRUD + partage)
@@ -83,13 +87,30 @@ PUT    /api/user - Mettre à jour le profil
 DELETE /api/user - Supprimer un utilisateur
 ```
 
+### 📘 `tutorial/` - Tuto des nouveautés
+**Fonction :** Savoir si le compte a déjà vu le parcours guidé, et l'enregistrer.
+- **`GET /api/tutorial`** : état du tuto courant
+- **`POST /api/tutorial`** : marque le tuto comme vu, y compris après **Passer**
+
+### 🔔 `notifications/` - Notifications de réservation
+**Fonction :** Enregistrer chaque navigateur du compte, ordinateur ou téléphone.
+- **`GET /api/notifications`** : éligibilité, clé publique VAPID, nombre d'appareils. Si les clés manquent, elles sont créées en base
+- **`POST /api/notifications`** : enregistre le navigateur courant
+- **`DELETE /api/notifications`** : retire le navigateur courant
+
+Le super admin n'est pas destinataire. Détail : `docs/19-notifications.md`.
+
 ### 📁 `uploadFiles/` - Gestion des fichiers
 **Fonction :** Upload et gestion des fichiers
 - **Responsabilités :**
   - Upload d'avatars utilisateurs
   - Validation des types de fichiers
-  - Stockage sécurisé
+  - Stockage sécurisé hors `public`, avec copie durable en base
   - Conversion d'images
+
+### 🖼️ `media/` - Restitution des images
+**Fonction :** Relire le logo et les avatars stockés hors `public`.
+- **`GET /api/media/*`** : le logo est public ; les avatars exigent une session. Si le disque a été vidé, le fichier est relu en base.
 
 #### Fichiers :
 - **`route.ts`** - Upload de fichiers

@@ -1,4 +1,9 @@
 "use server";
+/**
+ * Server Actions utilisateur.
+ * Lecture de session, lecture par id, mise à jour du profil.
+ * Les champs personnels sont chiffrés par le modèle User.
+ */
 
 /* Libs */
 import * as yup from "yup";
@@ -25,6 +30,11 @@ export const validateUser = async (user: IUser) => {
   });
 };
 
+/**
+ * Sanitise les champs texte d'un utilisateur avant écriture.
+ * @param user - Utilisateur à nettoyer
+ * @returns Utilisateur sanitizé
+ */
 export const xssUser = async (user: IUser): Promise<IUser | object> => {
   try {
     const xssData: IUser = {
@@ -44,9 +54,8 @@ export const xssUser = async (user: IUser): Promise<IUser | object> => {
 };
 
 /**
- * Update the user
- * @param user - The user to update
- * @returns The update result
+ * Met à jour le profil.
+ * Le mot de passe, le rôle et les tutos déjà vus ne peuvent pas être écrasés ici.
  */
 export const UPDATE_USER = async (
   id: string,
@@ -57,10 +66,35 @@ export const UPDATE_USER = async (
     const YupValidation = await validateUser(user);
     const cleanUser = await xssUser(YupValidation as IUser);
 
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return {
+        success: false,
+        data: null,
+        error: "Non autorisé",
+        feedback: null,
+      };
+    }
+    if (session.user.id !== id && session.user.roleCode !== "GERANT") {
+      return {
+        success: false,
+        data: null,
+        error: "Non autorisé",
+        feedback: null,
+      };
+    }
+
+    const payload = { ...(cleanUser as IUser) };
+    delete payload.password;
+    delete payload.role;
+    delete payload.roleCode;
+    // Le tuto se marque uniquement via /api/tutorial, jamais par une édition de profil.
+    delete payload.completedTutorials;
+
     await connectDBOnce();
     const updatedUser: IUser | null = await User.findByIdAndUpdate(
       id,
-      cleanUser,
+      payload,
       {
         returnDocument: "after",
       }
@@ -106,6 +140,10 @@ export const UPDATE_USER = async (
   }
 };
 
+/**
+ * Lit un utilisateur par identifiant.
+ * @param id - Identifiant Mongo
+ */
 export async function GET_USER_BY_ID(id: string): Promise<ICallbackForUser> {
   try {
     await connectDBOnce();
@@ -128,6 +166,9 @@ export async function GET_USER_BY_ID(id: string): Promise<ICallbackForUser> {
   }
 }
 
+/**
+ * Lit l'utilisateur de la session NextAuth courante, sans le mot de passe.
+ */
 export async function GET_USER_SESSION(): Promise<ICallbackForUser> {
   try {
     const session = await getServerSession(authOptions);
