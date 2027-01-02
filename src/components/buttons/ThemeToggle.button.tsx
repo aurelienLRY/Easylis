@@ -14,11 +14,12 @@ export function ThemeToggle() {
 
   useEffect(() => {
     const currentTheme = localStorage.getItem("theme");
-    if (currentTheme === "dark") {
+    if (currentTheme === "light") {
+      setIsDarkMode(false);
+      document.documentElement.classList.remove("dark");
+    } else {
       setIsDarkMode(true);
       document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
     }
   }, []);
 

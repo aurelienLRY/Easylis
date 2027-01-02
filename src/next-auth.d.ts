@@ -8,6 +8,7 @@ declare module "next-auth" {
     id: string;
     _id: string;
     email: string;
+    roleCode?: "GERANT" | "SALARIE";
   }
 
   interface Session {

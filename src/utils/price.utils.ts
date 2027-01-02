@@ -18,6 +18,9 @@ const getValidPrices = (customerSessions: ICustomerSession[]): number[] => {
     @param session - The session to calculate the revenue for
     @returns The revenue of the session
 */
+/**
+ * Calcule le chiffre d'affaires d'une session, hors annulations et montants nuls.
+ */
 export const calculateSessionIncome = (session: ISessionWithDetails): number => {
   const validPrices = getValidPrices(session.customerSessions);
   return validPrices.reduce((acc, curr) => acc + curr, 0);
@@ -29,6 +32,9 @@ export const calculateSessionIncome = (session: ISessionWithDetails): number => 
     @param sessions - The sessions to calculate the revenue for
     @returns The revenue of the sessions
 */
+/**
+ * Additionne le chiffre d'affaires d'une liste de sessions.
+ */
 export const calculateSessionsIncome = (sessions: ISessionWithDetails[]): number => {
   return sessions.reduce((acc, curr) => acc + calculateSessionIncome(curr), 0);
 }
@@ -39,6 +45,9 @@ export const calculateSessionsIncome = (sessions: ISessionWithDetails[]): number
     @param type - The type of the revenue to calculate (month or year)
     @returns The revenue of the sessions
 */
+/**
+ * Calcule le chiffre d'affaires du mois ou de l'année en cours.
+ */
 export const calculateSessionIncomeByMonth = (sessions: ISessionWithDetails[] , type: "month" | "year"): number => {
   const now = new Date();
   let total = 0;

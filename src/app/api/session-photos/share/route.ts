@@ -14,6 +14,8 @@ import {
 import { nodeMailerSender } from "@/services/Mailer/serverSide";
 import { ICustomerSession, ISession, ISessionWithDetails, IUser } from "@/types";
 import { createPhotoShareToken } from "@/libs/utils/photoShareToken.utils";
+import { applyEmailBrandingFromSettings } from "@/libs/settings/applyEmailBranding";
+import { getPublicBranding } from "@/libs/settings/appSettings";
 
 const MERCHANT_PHOTO_BASE_URL = process.env.MERCHANT_PHOTO_BASE_URL;
 
@@ -25,6 +27,9 @@ const normalizeSlug = (value: string): string =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
+/**
+ * Envoie aux clients un lien signé vers la galerie photos de leur session.
+ */
 export async function POST(request: NextRequest) {
   try {
     if (!MERCHANT_PHOTO_BASE_URL) {
@@ -84,18 +89,21 @@ export async function POST(request: NextRequest) {
     const rawAdmin = adminUserRes.success && adminUserRes.data
       ? (adminUserRes.data as IUser)
       : null;
+    await applyEmailBrandingFromSettings();
+    const branding = await getPublicBranding().catch(() => null);
+    const fallbackName = branding?.companyName || "l'équipe";
     const profile_from: IUser = rawAdmin
       ? {
           ...rawAdmin,
           password: undefined,
-          firstName: rawAdmin.firstName || "Occitanie Évasion",
-          phone: rawAdmin.phone || "",
+          firstName: rawAdmin.firstName || fallbackName,
+          phone: rawAdmin.phone || branding?.phone || "",
         }
       : {
-          email: "contact@occitanie-evasion.com",
-          username: "occitanie-evasion",
-          firstName: "Occitanie Évasion",
-          phone: "",
+          email: branding?.email || "",
+          username: "equipe",
+          firstName: fallbackName,
+          phone: branding?.phone || "",
           tokenCalendar: null,
           tokenRefreshCalendar: null,
         };

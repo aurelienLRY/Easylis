@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [STAGING, PRE-PRODUCTION, PRODUCTION]
+  pull_request:
+    branches: [STAGING, PRE-PRODUCTION, PRODUCTION]
+
+jobs:
+  quality:
+    name: Qualité (types + tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run ts-check
+      - run: npm test
+        env:
+          VITE_CONFIG_NATIVE_IGNORE_WARNING: "true"
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+
+  build:
+    name: Build Next.js
+    runs-on: ubuntu-latest
+    needs: quality
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_SECRET: ci_nextauth_secret_not_for_production
+      MONGODB_URI: mongodb://127.0.0.1:27017/easylis_ci
+      ENCRYPTION_KEY: "12345678901234567890123456789012"
+      NEXT_API_TOKEN: ci_api_token
+      NEXT_API_OUT_SERVICES: ci_external_token
+      ALLOWED_ORIGINS: http://localhost:3000
+      SMTP_HOST: localhost
+      SMTP_PORT: 1025
+      SMTP_SECURE: "false"
+      SMTP_EMAIL: ci@easylis.local
+      SMTP_PASSWORD: ci_smtp_password
+      GOOGLE_CLIENT_ID: ci-google-client-id
+      GOOGLE_CLIENT_SECRET: ci-google-client-secret
+      GOOGLE_REDIRECT_URI: http://localhost:3000/api/services/google/callback
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+  branch-flow:
+    name: Contrôle du flux de branches
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier la branche source
+        run: |
+          BASE="${{ github.event.pull_request.base.ref }}"
+          HEAD="${{ github.event.pull_request.head.ref }}"
+          echo "PR $HEAD -> $BASE"
+          if [ "$BASE" = "PRODUCTION" ] && [ "$HEAD" != "PRE-PRODUCTION" ]; then
+            echo "PRODUCTION n'accepte que PRE-PRODUCTION"
+            exit 1
+          fi
+          if [ "$BASE" = "PRE-PRODUCTION" ] && [ "$HEAD" != "STAGING" ]; then
+            echo "PRE-PRODUCTION n'accepte que STAGING"
+            exit 1
+          fi
+          echo "Flux de branches valide"

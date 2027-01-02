@@ -2,6 +2,9 @@
 import { ICallback } from "@/types";
 import { ToasterAction } from "@/components";
 
+/**
+ * Appelle l'API interne pour supprimer l'événement Google d'une session.
+ */
 export const fetcherDeleteEvent = async (
   refreshToken: string,
   sessionId: string

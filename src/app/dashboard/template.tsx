@@ -125,6 +125,10 @@ export const getPathname = (pathname: string) => {
       return "Mon compte";
     case "/dashboard/setting":
       return "Paramètres";
+    case "/dashboard/staff":
+      return "Équipe";
+    case "/dashboard/rgpd":
+      return "RGPD";
     default:
       return "Dashboard";
   }

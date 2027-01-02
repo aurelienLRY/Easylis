@@ -1,4 +1,8 @@
 "use server";
+/**
+ * Server Actions des modèles d'emails.
+ * Lecture par scénario, création et mise à jour des templates.
+ */
 
 /* Gestion Database */
 import { connectDBOnce, EmailTemplate } from "@/libs/database";

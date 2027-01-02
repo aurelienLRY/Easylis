@@ -1,0 +1,37 @@
+name: CD
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environnement cible
+        required: true
+        type: choice
+        options:
+          - STAGING
+          - PRE-PRODUCTION
+          - PRODUCTION
+
+jobs:
+  deploy:
+    name: Déploiement ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier le secret de déploiement
+        env:
+          COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK }}
+        run: |
+          if [ -z "$COOLIFY_WEBHOOK" ]; then
+            echo "Secret COOLIFY_WEBHOOK manquant pour ${{ inputs.environment }}."
+            echo "Le déploiement automatique n'est pas encore branché."
+            echo "Aujourd'hui, Coolify / Nixpacks déploie depuis la branche correspondante."
+            exit 1
+          fi
+      - name: Déclencher le webhook Coolify
+        env:
+          COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK }}
+        run: |
+          curl --fail --silent --show-error -X POST "$COOLIFY_WEBHOOK"
+          echo "Déploiement demandé pour ${{ inputs.environment }}"

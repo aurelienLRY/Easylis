@@ -1,5 +1,6 @@
 export { cn } from "@/utils/cn";
 export { crypto } from "@/utils/crypto.utils";
+export { decryptValue, encryptValue, hashEmail } from "@/utils/cryptoSafe";
 export { getNestedValue } from "@/utils/customLoadash.utils";
 export {
   customerIsCancelled,
@@ -35,6 +36,21 @@ export {
   filterSessionsForDashboard,
   getSessionByStatus,
 } from "@/utils/session.utils";
+
+export {
+  STATS_METRIC_COLORS,
+  YEAR_COMPARE_STYLES,
+  buildMonthlyComparisonSeries,
+  buildSpotYearComparison,
+  buildYearlyComparisonSeries,
+  calculateChartSessionMetrics,
+  isStatsSession,
+  shiftDateByYears,
+  sumStatsChartPoints,
+  type SpotComparePoint,
+  type StatsChartPoint,
+  type YearCompareFlags,
+} from "@/utils/statsCompare.utils";
 
 export { capitalizeFirstLetter } from "@/utils/typo.utils";
 

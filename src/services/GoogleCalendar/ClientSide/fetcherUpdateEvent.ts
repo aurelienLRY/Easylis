@@ -2,6 +2,9 @@
 import { ICalendarEvent, ICallback } from "@/types";
 import { ToasterAction } from "@/components";
 
+/**
+ * Appelle l'API interne pour mettre à jour un événement Google lié à une session.
+ */
 export const fetcherUpdateEvent = async (
   refreshToken: string,
   event: ICalendarEvent,

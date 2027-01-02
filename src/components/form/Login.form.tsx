@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { Spin } from "antd";
 
 import { PrimaryButton } from "@/components";
+import Link from "next/link";
 
 export type LoginFormData = {
   email: string;
@@ -24,7 +25,11 @@ const schema = yup.object().shape({
   password: yup.string().required("Renseignez votre mot de passe"),
 });
 
+/**
+ * Formulaire de connexion email / mot de passe.
+ */
 export const LoginForm = () => {
+  const router = useRouter();
   const {
     register,
     handleSubmit,
@@ -34,16 +39,19 @@ export const LoginForm = () => {
   });
 
   const onSubmit = async (data: LoginFormData) => {
-    const result = (await signIn("credentials", {
+    const result = await signIn("credentials", {
       email: data.email,
       password: data.password,
       redirect: false,
       callbackUrl: "/dashboard",
-    })) as { error: string; ok: boolean };
+    });
 
-    if (result.error) {
+    if (result?.error) {
       toast.error(result.error);
+      return;
     }
+
+    router.replace("/dashboard");
   };
 
   return (
@@ -109,6 +117,11 @@ export const LoginForm = () => {
         >
           {isSubmitting ? <Spin /> : "Se connecter"}
         </PrimaryButton>
+        <p className="text-xs text-center text-white/80">
+          <Link href="/confidentialite" className="underline">
+            Politique de confidentialité
+          </Link>
+        </p>
       </form>
     </div>
   );
