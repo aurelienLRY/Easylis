@@ -31,7 +31,7 @@ Sur iPhone, le navigateur n'accepte les notifications Web Push que si l'applicat
 
 ## Configuration
 
-Les clés VAPID se placent dans l'environnement du serveur :
+Les clés VAPID peuvent se placer dans l'environnement du serveur :
 
 - `VAPID_PUBLIC_KEY`
 - `VAPID_PRIVATE_KEY`
@@ -40,6 +40,8 @@ Les clés VAPID se placent dans l'environnement du serveur :
 Génération : `npx web-push generate-vapid-keys`.
 
 En local, `npm run vapid:ensure` ajoute les clés si elles manquent, sans les afficher.
+
+Si l'hébergeur n'a pas encore ces variables, l'application crée les clés au premier accès et les conserve chiffrées dans `pushconfigs`. La cloche du Menu reste visible pour le gérant et les salariés.
 
 `GET /api/notifications` indique si le compte est éligible et combien d'appareils sont enregistrés. `POST` enregistre le navigateur. `DELETE` le retire.
 

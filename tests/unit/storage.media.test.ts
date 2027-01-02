@@ -1,7 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import fs from "fs";
 import os from "os";
 import path from "path";
+import mongoose from "mongoose";
+import { MongoMemoryServer } from "mongodb-memory-server";
+import { connectDBOnce } from "@/libs/database/setting.mongoose";
 import {
   deleteStorageFile,
   readMediaFile,
@@ -10,7 +13,19 @@ import {
 
 describe("écriture et lecture des médias", () => {
   let storageDir: string;
+  let mongo: MongoMemoryServer;
   const originalStorageDir = process.env.STORAGE_DIR;
+
+  beforeAll(async () => {
+    mongo = await MongoMemoryServer.create();
+    process.env.MONGODB_URI = mongo.getUri();
+    await connectDBOnce();
+  }, 60000);
+
+  afterAll(async () => {
+    await mongoose.disconnect();
+    await mongo.stop();
+  });
 
   beforeEach(async () => {
     storageDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "easylis-media-"));
@@ -37,6 +52,16 @@ describe("écriture et lecture des médias", () => {
     const read = await readMediaFile("branding/logo.webp");
     expect(read?.contentType).toBe("image/webp");
     expect(read?.buffer.toString()).toBe("logo-test");
+  });
+
+  it("relit le logo en base si le disque a été vidé", async () => {
+    await writeStorageFile("branding/logo.webp", Buffer.from("logo-durable"));
+    await fs.promises.rm(storageDir, { recursive: true, force: true });
+    await fs.promises.mkdir(storageDir, { recursive: true });
+
+    const read = await readMediaFile("branding/logo.webp");
+    expect(read?.buffer.toString()).toBe("logo-durable");
+    expect(fs.existsSync(path.join(storageDir, "branding", "logo.webp"))).toBe(true);
   });
 
   it("refuse un chemin hors périmètre", async () => {

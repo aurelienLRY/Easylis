@@ -61,12 +61,12 @@ En développement local, `npm run dev:seed` ajoute aussi un salarié `salarie@ex
 - Comparaison des statistiques N-1 / N-2 (année, mois, lieux)
 - Jetons de partage photos
 - Première installation, paramètres et rôles
-- Stockage des avatars et du logo hors `public`
+- Stockage des avatars et du logo hors `public`, y compris la relecture après disparition du disque
 - API `/api/install`, `/api/settings`, `/api/staff`, `/api/media`
 - Pastille responsable, initiales, reprise des réservations web
 - Emails : nom de la personne, email et téléphone de la société
 - Tuto des nouveautés : étapes selon le rôle, enregistrement sur le compte
-- Notifications : destinataires, abonnement de plusieurs navigateurs, exclusion du super admin
+- Notifications : destinataires, abonnement de plusieurs navigateurs, exclusion du super admin, clés VAPID créées si l'environnement ne les fournit pas
 
 ## Ce qui reste manuel
 

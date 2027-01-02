@@ -16,7 +16,7 @@ Les routes vivent dans `src/app/api`. La documentation historique plus détaill�
 | `POST /api/settings/logo` | Upload du logo hors `public` |
 | `GET /api/settings/backup` | Sauvegarde ZIP base + fichiers, gérant uniquement |
 | `GET /api/settings/export` | Export JSON lisible des données, gérant uniquement |
-| `GET /api/media/*` | Restitution des images stockées |
+| `GET /api/media/*` | Restitution des images stockées, y compris après un redéploiement |
 | `GET /api/roles` | Table des rôles, session obligatoire |
 | `GET` / `POST /api/staff` | Équipe, gérant uniquement |
 | `PATCH /api/staff/:id` | Changement de rôle, gérant uniquement |

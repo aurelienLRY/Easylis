@@ -14,6 +14,8 @@ import { Role } from "@/libs/database/models/Role.model";
 import { AppSettings } from "@/libs/database/models/AppSettings.model";
 import { InterventionLog } from "@/libs/database/models/InterventionLog.model";
 import { PushSubscription } from "@/libs/database/models/PushSubscription.model";
+import { MediaFile } from "@/libs/database/models/MediaFile.model";
+import { PushConfig } from "@/libs/database/models/PushConfig.model";
 
 export {
   connectDB,
@@ -34,4 +36,6 @@ export {
   AppSettings,
   InterventionLog,
   PushSubscription,
+  MediaFile,
+  PushConfig,
 };

@@ -18,7 +18,7 @@ Les modèles versionnés sont :
 | `NEXT_API_OUT_SERVICES` | Jeton des API externes |
 | `SMTP_*` | Envoi d'emails |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | OAuth Calendar |
-| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | Notifications push des réservations en attente |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | Notifications push. Si elles manquent, l'application les crée et les conserve en base |
 
 ## Photos
 
@@ -32,7 +32,7 @@ Les modèles versionnés sont :
 
 | Variable | Rôle |
 |---|---|
-| `STORAGE_DIR` | Dossier des avatars et du logo, hors `public`. Défaut : `./storage`. En production, volume persistant |
+| `STORAGE_DIR` | Dossier des avatars et du logo, hors `public`. Défaut : `./storage`. En production, volume persistant. Une copie est aussi conservée en base |
 
 ## RGPD
 
