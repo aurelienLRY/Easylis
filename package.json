@@ -62,7 +62,7 @@
     "immer": "^11.1.18",
     "leaflet": "^1.9.4",
     "mongoose": "^9.14.2",
-    "motion": "^12.43.0",
+    "motion": "^15.0.4",
     "next": "^16.5.3",
     "next-auth": "^4.24.15",
     "next-crypto": "^1.0.8",
